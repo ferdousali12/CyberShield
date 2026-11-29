@@ -9,5 +9,6 @@ data class ScanResultModel(
     val threatLevel: ThreatLevel,
     val riskScore: Int, // 0 to 100
     val reasons: List<String>,
+    val source: String = "local",
     val timestamp: Long = System.currentTimeMillis()
 )

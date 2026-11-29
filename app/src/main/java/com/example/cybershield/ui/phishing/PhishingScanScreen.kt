@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,9 +27,17 @@ import com.example.cybershield.data.model.ThreatLevel
 
 @Composable
 fun PhishingScanScreen(
+    prefilledUrl: String = "",
     viewModel: PhishingViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(prefilledUrl) {
+        if (prefilledUrl.isNotBlank() && uiState.urlInput.isBlank()) {
+            viewModel.updateUrlInput(prefilledUrl)
+            viewModel.scanUrl()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -42,7 +51,7 @@ fun PhishingScanScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Scanner Input Card
-        CyberCard(borderColor = PrimaryBlue) {
+        CyberCard(borderColor = BorderColor) {
             Text(
                 text = "Threat Detection Engine",
                 style = MaterialTheme.typography.titleLarge,

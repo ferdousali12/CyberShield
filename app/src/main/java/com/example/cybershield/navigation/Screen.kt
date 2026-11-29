@@ -6,7 +6,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector? = null) {
-    // Auth Routes
+    // Auth & Onboarding Routes
+    object Onboarding : Screen("onboarding", "Onboarding")
     object Splash : Screen("splash", "Splash")
     object Login : Screen("login", "Login")
     object Register : Screen("register", "Register")
@@ -18,8 +19,12 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
     object Profile : Screen("profile", "Profile", Icons.Default.Person)
 
     // Secondary Feature & Tool Routes
-    object Phishing : Screen("phishing", "URL Scanner", Icons.Default.Language)
-    object MessageScam : Screen("message_scam", "Message Scam Detector", Icons.AutoMirrored.Filled.Chat)
+    object Phishing : Screen("phishing?url={url}", "URL Scanner", Icons.Default.Language) {
+        fun createRoute(url: String = "") = "phishing?url=$url"
+    }
+    object MessageScam : Screen("message_scam?message={message}", "Message Scam Detector", Icons.AutoMirrored.Filled.Chat) {
+        fun createRoute(message: String = "") = "message_scam?message=$message"
+    }
     object QrScanner : Screen("qr_scanner", "QR Scanner", Icons.Default.QrCodeScanner)
     object Password : Screen("password", "Password Checker", Icons.Default.Lock)
     object PasswordGenerator : Screen("password_generator", "Password Generator", Icons.Default.VpnKey)

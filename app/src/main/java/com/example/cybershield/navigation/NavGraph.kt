@@ -3,6 +3,7 @@ package com.example.cybershield.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,9 +18,11 @@ import androidx.navigation.navArgument
 import com.example.cybershield.core.theme.*
 import com.example.cybershield.ui.auth.AuthViewModel
 import com.example.cybershield.ui.auth.LoginScreen
+import com.example.cybershield.ui.auth.OnboardingScreen
 import com.example.cybershield.ui.auth.ProfileScreen
 import com.example.cybershield.ui.auth.RegisterScreen
 import com.example.cybershield.ui.auth.SplashScreen
+import com.example.cybershield.ui.auth.ThemeViewModel
 import com.example.cybershield.ui.dashboard.*
 import com.example.cybershield.ui.password.*
 import com.example.cybershield.ui.phishing.*
@@ -30,21 +33,24 @@ fun CyberShieldNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
     val authViewModel: AuthViewModel = viewModel()
+    val themeViewModel: ThemeViewModel = viewModel()
+    val onboardingCompleted by themeViewModel.onboardingCompleted.collectAsState()
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val isBottomBarVisible = Screen.bottomBarScreens.any { it.route == currentRoute }
+    val isBottomBarVisible = Screen.bottomBarScreens.any { currentRoute?.startsWith(it.route.substringBefore("?")) == true }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (isBottomBarVisible) {
                 NavigationBar(
-                    containerColor = DarkCardSurface,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = PrimaryBlue
                 ) {
                     Screen.bottomBarScreens.forEach { screen ->
-                        val isSelected = currentRoute == screen.route
+                        val isSelected = currentRoute?.startsWith(screen.route.substringBefore("?")) == true
                         NavigationBarItem(
                             selected = isSelected,
                             onClick = {
@@ -63,19 +69,19 @@ fun CyberShieldNavGraph(
                                     Icon(
                                         imageVector = icon,
                                         contentDescription = screen.title,
-                                        tint = if (isSelected) PrimaryBlue else TextMuted
+                                        tint = if (isSelected) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             },
                             label = {
                                 Text(
                                     text = screen.title,
-                                    color = if (isSelected) PrimaryBlue else TextMuted,
+                                    color = if (isSelected) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = DarkCardSurfaceVariant
+                                indicatorColor = MaterialTheme.colorScheme.surfaceVariant
                             )
                         )
                     }
@@ -85,9 +91,21 @@ fun CyberShieldNavGraph(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Splash.route,
+            startDestination = if (onboardingCompleted) Screen.Splash.route else Screen.Onboarding.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+            // Onboarding Route
+            composable(Screen.Onboarding.route) {
+                OnboardingScreen(
+                    onFinishOnboarding = {
+                        navController.navigate(Screen.Splash.route) {
+                            popUpTo(Screen.Onboarding.route) { inclusive = true }
+                        }
+                    },
+                    themeViewModel = themeViewModel
+                )
+            }
+
             // Splash & Auth
             composable(Screen.Splash.route) {
                 SplashScreen(
@@ -147,8 +165,8 @@ fun CyberShieldNavGraph(
             // Bottom Nav: Home
             composable(Screen.Home.route) {
                 HomeScreen(
-                    onNavigateToUrlScanner = { navController.navigate(Screen.Phishing.route) },
-                    onNavigateToMessageScam = { navController.navigate(Screen.MessageScam.route) },
+                    onNavigateToUrlScanner = { url -> navController.navigate(Screen.Phishing.createRoute(url)) },
+                    onNavigateToMessageScam = { msg -> navController.navigate(Screen.MessageScam.createRoute(msg)) },
                     onNavigateToQrScanner = { navController.navigate(Screen.QrScanner.route) },
                     onNavigateToPasswordChecker = { navController.navigate(Screen.Password.route) },
                     onNavigateToPasswordGenerator = { navController.navigate(Screen.PasswordGenerator.route) },
@@ -195,13 +213,21 @@ fun CyberShieldNavGraph(
                 )
             }
 
-            // Tool Routes
-            composable(Screen.Phishing.route) {
-                PhishingScanScreen()
+            // Tool Routes with prefilled arguments support
+            composable(
+                route = "phishing?url={url}",
+                arguments = listOf(navArgument("url") { defaultValue = "" })
+            ) { entry ->
+                val prefilledUrl = entry.arguments?.getString("url") ?: ""
+                PhishingScanScreen(prefilledUrl = prefilledUrl)
             }
 
-            composable(Screen.MessageScam.route) {
-                MessageScamScreen(onBackClick = { navController.popBackStack() })
+            composable(
+                route = "message_scam?message={message}",
+                arguments = listOf(navArgument("message") { defaultValue = "" })
+            ) { entry ->
+                val prefilledMessage = entry.arguments?.getString("message") ?: ""
+                MessageScamScreen(prefilledMessage = prefilledMessage, onBackClick = { navController.popBackStack() })
             }
 
             composable(Screen.QrScanner.route) {

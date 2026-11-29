@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Quiz
@@ -12,12 +14,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cybershield.R
 import com.example.cybershield.core.components.*
 import com.example.cybershield.core.theme.*
+import com.example.cybershield.core.util.ConnectivityObserver
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -28,6 +34,10 @@ fun ScanHistoryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Scans, 1: Quiz Results
+
+    val context = LocalContext.current
+    val connectivityObserver = remember { ConnectivityObserver(context) }
+    val isOffline by connectivityObserver.isOffline.collectAsState()
 
     Column(
         modifier = Modifier
@@ -40,7 +50,30 @@ fun ScanHistoryScreen(
             onBackClick = onBackClick
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (isOffline) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = WarningOrangeBg),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(imageVector = Icons.Default.CloudOff, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.offline_banner),
+                        color = WarningOrange,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         // Tabs for Scans vs Quiz Results
         TabRow(
@@ -73,7 +106,7 @@ fun ScanHistoryScreen(
             ) {
                 CircularProgressIndicator(color = PrimaryBlue)
             }
-        } else if (uiState.errorMessage != null) {
+        } else if (uiState.errorMessage != null && !isOffline) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

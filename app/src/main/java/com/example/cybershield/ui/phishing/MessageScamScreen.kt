@@ -25,9 +25,18 @@ import com.example.cybershield.core.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+data class ScamScanResult(
+    val score: Int,
+    val threat: CyberStatus,
+    val findings: List<String>
+)
+
 @Composable
-fun MessageScamScreen(onBackClick: () -> Unit) {
-    var messageInput by remember { mutableStateOf("") }
+fun MessageScamScreen(
+    prefilledMessage: String = "",
+    onBackClick: () -> Unit
+) {
+    var messageInput by remember { mutableStateOf(prefilledMessage) }
     var isLoading by remember { mutableStateOf(false) }
     var scanResult by remember { mutableStateOf<ScamScanResult?>(null) }
     val scope = rememberCoroutineScope()
@@ -44,7 +53,7 @@ fun MessageScamScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        CyberCard(borderColor = WarningOrange) {
+        CyberCard(borderColor = BorderColor) {
             Text(
                 text = "SMS, WhatsApp & Email Fraud Analyzer",
                 style = MaterialTheme.typography.titleLarge,
@@ -301,9 +310,3 @@ fun MessageScamScreen(onBackClick: () -> Unit) {
         }
     }
 }
-
-data class ScamScanResult(
-    val score: Int,
-    val threat: CyberStatus,
-    val findings: List<String>
-)

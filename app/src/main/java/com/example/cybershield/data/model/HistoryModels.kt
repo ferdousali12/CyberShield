@@ -5,7 +5,8 @@ data class ScanHistoryRecord(
     val type: String = "URL",
     val target: String = "",
     val result: String = "Safe", // Safe / Phishing
-    val scannedAt: Long = System.currentTimeMillis()
+    val scannedAt: Long = System.currentTimeMillis(),
+    val source: String = "local" // local or safe_browsing
 )
 
 data class QuizResultRecord(

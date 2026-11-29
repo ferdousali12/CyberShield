@@ -210,21 +210,29 @@ fun EmailBreachScreen(onBackClick: () -> Unit) {
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text(
-                                text = if (result.isCompromised) "EMAIL FOUND IN DATA BREACHES!" else "NO KNOWN BREACHES FOUND",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = color,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Target: ${result.email}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (result.isCompromised) "EMAIL FOUND IN DATA BREACHES!" else "NO KNOWN BREACHES FOUND",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = color,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            // Clear label: Demo data + explanatory note
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CyberBadge(status = CyberStatus.WARNING, label = "Demo data")
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Real email breach lookup requires a paid enterprise API service.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
                     }
-                    CyberBadge(status = result.status, label = if (result.isCompromised) "Compromised" else "Secure")
+                    CyberBadge(status = result.status, label = if (result.isCompromised) "Leaked" else "Secure")
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

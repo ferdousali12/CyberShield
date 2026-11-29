@@ -1,11 +1,13 @@
 package com.example.cybershield.ui.password
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -27,9 +29,12 @@ fun PasswordCheckerComponent(
     passwordInput: String,
     isPasswordVisible: Boolean,
     analysisResult: PasswordAnalysisResult,
+    isCheckingLeak: Boolean,
+    leakCheckResult: String?,
     onPasswordChange: (String) -> Unit,
     onToggleVisibility: () -> Unit,
     onClear: () -> Unit,
+    onCheckLeak: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val (statusColor, cyberStatus) = when (analysisResult.strength) {
@@ -73,6 +78,39 @@ fun PasswordCheckerComponent(
                 }
             }
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Check if this password has been leaked button (k-anonymity HIBP)
+        if (isCheckingLeak) {
+            Box(modifier = Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = PrimaryBlue, modifier = Modifier.size(24.dp))
+            }
+        } else {
+            CyberButton(
+                text = "Check if this password has been leaked",
+                icon = Icons.Default.Shield,
+                containerColor = PrimaryBlue,
+                onClick = onCheckLeak
+            )
+        }
+
+        if (leakCheckResult != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = "Leak Status: $leakCheckResult",
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (leakCheckResult.contains("Not found")) SuccessGreen else DangerRed,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 

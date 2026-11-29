@@ -2,91 +2,134 @@ package com.example.cybershield.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cybershield.data.model.QuizResultRecord
 import com.example.cybershield.data.model.ScanHistoryRecord
-import com.example.cybershield.data.repository.HistoryRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
-data class CyberAlert(
+data class AttentionCardItem(
     val id: String,
     val title: String,
-    val description: String,
-    val severity: String,
-    val timestamp: Long
+    val subtitle: String,
+    val route: String
 )
 
 data class HomeUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val userName: String = "Cyber Cadet",
-    val userEmail: String = "",
     val securityScore: Int = 85,
+    val attentionItems: List<AttentionCardItem> = emptyList(),
     val recentScans: List<ScanHistoryRecord> = emptyList(),
-    val quizResults: List<QuizResultRecord> = emptyList(),
+    val smartPasteText: String = "",
     val dailyTip: String = "Always inspect sender addresses and HTTPS certificates before entering sensitive credentials.",
-    val latestAlerts: List<CyberAlert> = listOf(
-        CyberAlert("1", "Zero-Day Vulnerability Alert", "Critical flaw patched in Android framework. Ensure OS updates are installed.", "High", System.currentTimeMillis() - 7200000),
-        CyberAlert("2", "Phishing Campaign Warning", "Spike in fake tax refund SMS messages detected targeting mobile users.", "Medium", System.currentTimeMillis() - 86400000)
-    ),
-    val dailyChallengeCompleted: Boolean = false
+    val snackbarMessage: String? = null
 )
 
-class HomeViewModel(
-    private val historyRepository: HistoryRepository = HistoryRepository()
-) : ViewModel() {
-
+class HomeViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
-        loadDashboardData()
+        loadDashboard()
     }
 
-    fun loadDashboardData() {
+    fun loadDashboard() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val currentUser = FirebaseAuth.getInstance().currentUser
-                val email = currentUser?.email ?: ""
-                val name = currentUser?.displayName ?: email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                val user = FirebaseAuth.getInstance().currentUser
+                val email = user?.email ?: ""
+                val name = user?.displayName ?: email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                val uid = user?.uid
 
-                val scansResult = historyRepository.getScans()
-                val quizResult = historyRepository.getQuizResults()
+                var scans = emptyList<ScanHistoryRecord>()
+                var hasQuizRecently = false
+                var hasBreachChecked = false
 
-                val scans = scansResult.getOrElse { emptyList() }
-                val quizzes = quizResult.getOrElse { emptyList() }
+                if (uid != null) {
+                    val db = FirebaseFirestore.getInstance()
 
-                // Calculate dynamic security score based on scan ratios & quiz scores
-                var score = 80
+                    // Scans
+                    try {
+                        val scanSnap = db.collection("users").document(uid).collection("scans")
+                            .orderBy("scannedAt", Query.Direction.DESCENDING)
+                            .get().await()
+                        scans = scanSnap.documents.mapNotNull { it.toObject(ScanHistoryRecord::class.java)?.copy(scanId = it.id) }
+                    } catch (_: Exception) {}
+
+                    // Quiz records in last 7 days
+                    try {
+                        val sevenDaysAgo = System.currentTimeMillis() - (7L * 24 * 60 * 60 * 1000)
+                        val quizSnap = db.collection("users").document(uid).collection("quizResults")
+                            .whereGreaterThan("completedAt", sevenDaysAgo)
+                            .get().await()
+                        hasQuizRecently = !quizSnap.isEmpty
+                    } catch (_: Exception) {}
+
+                    // Breach checks
+                    try {
+                        val breachSnap = db.collection("users").document(uid).collection("breachScans")
+                            .get().await()
+                        hasBreachChecked = !breachSnap.isEmpty
+                    } catch (_: Exception) {}
+                }
+
+                // Security score calculation
+                var score = 85
                 if (scans.isNotEmpty()) {
                     val safeCount = scans.count { it.result.equals("Safe", ignoreCase = true) }
-                    val ratio = safeCount.toFloat() / scans.size.toFloat()
-                    score = (70 + (ratio * 25)).toInt().coerceIn(40, 100)
+                    score = (70 + ((safeCount.toFloat() / scans.size.toFloat()) * 25)).toInt().coerceIn(40, 100)
+                }
+
+                // Check needs attention items
+                val attentionList = mutableListOf<AttentionCardItem>()
+
+                val sevenDaysAgo = System.currentTimeMillis() - (7L * 24 * 60 * 60 * 1000)
+                val recentScan = scans.firstOrNull { it.scannedAt > sevenDaysAgo }
+                if (recentScan == null) {
+                    attentionList.add(AttentionCardItem("1", "Check a link you received recently", "No URL scans recorded in the last 7 days", "phishing"))
+                }
+
+                if (!hasBreachChecked) {
+                    attentionList.add(AttentionCardItem("2", "Check if your email was leaked", "Run an email breach check to verify data security", "email_breach"))
+                }
+
+                if (!hasQuizRecently) {
+                    attentionList.add(AttentionCardItem("3", "Take this week's quiz", "Test your cybersecurity knowledge and earn points", "quiz"))
                 }
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         userName = if (name.isBlank()) "Cyber Cadet" else name,
-                        userEmail = email,
-                        recentScans = scans.take(3),
-                        quizResults = quizzes.take(3),
-                        securityScore = score
+                        securityScore = score,
+                        attentionItems = attentionList,
+                        recentScans = scans.take(3)
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = e.localizedMessage ?: "Failed to load dashboard data"
+                        errorMessage = e.localizedMessage ?: "Failed to load dashboard"
                     )
                 }
             }
         }
+    }
+
+    fun updateSmartPaste(text: String) {
+        _uiState.update { it.copy(smartPasteText = text, snackbarMessage = null) }
+    }
+
+    fun setSnackbarMessage(msg: String?) {
+        _uiState.update { it.copy(snackbarMessage = msg) }
     }
 }

@@ -34,9 +34,12 @@ fun PasswordCheckerScreen(
             passwordInput = uiState.passwordInput,
             isPasswordVisible = uiState.isPasswordVisible,
             analysisResult = uiState.analysisResult,
+            isCheckingLeak = uiState.isCheckingLeak,
+            leakCheckResult = uiState.leakCheckResult,
             onPasswordChange = { viewModel.updatePassword(it) },
             onToggleVisibility = { viewModel.toggleVisibility() },
-            onClear = { viewModel.clearPassword() }
+            onClear = { viewModel.clearPassword() },
+            onCheckLeak = { viewModel.checkPasswordLeak() }
         )
     }
 }

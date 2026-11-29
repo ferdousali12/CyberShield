@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">CyberShield</string>
+    <string name="light_mode">Light mode</string>
+    <string name="light_mode_subtitle">Switch to a bright theme</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Check links and messages</string>
+    <string name="onboarding_desc_1">Instantly analyze suspicious URLs, SMS, and WhatsApp messages for phishing and fraud before clicking.</string>
+    <string name="onboarding_title_2">Scan QR codes safely</string>
+    <string name="onboarding_desc_2">Inspect QR code destinations before opening them to avoid malicious redirects and payment traps.</string>
+    <string name="onboarding_title_3">Learn and stay protected</string>
+    <string name="onboarding_desc_3">Build threat awareness with interactive quizzes, daily security challenges, and actionable incident guides.</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="get_started">Get started</string>
+
+    <!-- Header Subtitles -->
+    <string name="url_scanner_subtitle">Paste a link to see if it is a scam before you open it</string>
+    <string name="message_scanner_subtitle">Analyze SMS, WhatsApp or email text for social engineering and fraud</string>
+    <string name="qr_scanner_subtitle">Point the camera at a QR code to inspect destination safety</string>
+    <string name="password_checker_subtitle">Evaluate password entropy and brute-force resistance</string>
+    <string name="password_generator_subtitle">Generate cryptographically secure passwords instantly</string>
+    <string name="email_breach_subtitle">Check whether your email address appears in known data breach registries</string>
+
+    <!-- Common -->
+    <string name="warn_a_friend">Warn a friend</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="retry">Retry</string>
+    <string name="how_it_works">How it works</string>
+    <string name="why_we_think_so">Why we think so</string>
+    <string name="what_you_should_do">What you should do</string>
+    <string name="offline_banner">Offline - showing saved data</string>
 </resources>

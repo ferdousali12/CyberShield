@@ -1,5 +1,10 @@
 package com.example.cybershield.ui.auth
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,12 +22,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cybershield.R
 import com.example.cybershield.core.components.*
 import com.example.cybershield.core.theme.*
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
@@ -31,8 +41,27 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val themeViewModel: ThemeViewModel = viewModel()
+    val lightMode by themeViewModel.lightMode.collectAsState()
+    val dailyTipsEnabled by themeViewModel.dailyTipsEnabled.collectAsState()
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var editNameInput by remember(uiState.displayName) { mutableStateOf(uiState.displayName) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            themeViewModel.setDailyTipsEnabled(true, context)
+        } else {
+            themeViewModel.setDailyTipsEnabled(false, context)
+            scope.launch {
+                snackbarHostState.showSnackbar("Notification permission is required to receive daily security tips.")
+            }
+        }
+    }
 
     // Snackbar handling
     LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
@@ -54,13 +83,13 @@ fun ProfileScreen(
     )
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
@@ -96,7 +125,7 @@ fun ProfileScreen(
                         fontWeight = FontWeight.Bold,
                         fontSize = 32.sp
                     ),
-                    color = TextPrimary
+                    color = Color.White
                 )
             }
 
@@ -109,7 +138,7 @@ fun ProfileScreen(
                 Text(
                     text = uiState.displayName,
                     style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -138,7 +167,7 @@ fun ProfileScreen(
             Text(
                 text = uiState.email,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -189,12 +218,12 @@ fun ProfileScreen(
                         Text(
                             text = "${uiState.securityScore} / 100",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "Level: ", style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontSize = 12.sp)
+                            Text(text = "Level: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             CyberBadge(
                                 status = when (uiState.securityLevelLabel) {
                                     "High" -> CyberStatus.SAFE
@@ -206,7 +235,6 @@ fun ProfileScreen(
                         }
                     }
 
-                    // Circular Progress Indicator in Cyan (AccentCyan)
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.size(72.dp)
@@ -215,13 +243,13 @@ fun ProfileScreen(
                             progress = { animatedProgress },
                             modifier = Modifier.size(64.dp),
                             color = AccentCyan,
-                            trackColor = DarkCardSurfaceVariant,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
                             strokeWidth = 6.dp
                         )
                         Text(
                             text = "${uiState.securityScore}%",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -236,7 +264,7 @@ fun ProfileScreen(
                 Text(
                     text = "Account Information",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -255,7 +283,7 @@ fun ProfileScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.MilitaryTech, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(text = "Security Rank", color = TextSecondary)
+                        Text(text = "Security Rank", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     CyberBadge(
                         status = when (uiState.rank) {
@@ -271,22 +299,23 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 6. Settings Card with Toggles
+            // 6. Settings Card with Light Mode Toggle & WorkManager Daily Tip Toggle
             CyberCard(borderColor = BorderColor) {
                 Text(
                     text = "Preferences & Settings",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 SettingSwitchRow(
-                    title = "Dark Mode",
-                    subtitle = "Always enabled for Cyber Navy UI",
-                    checked = uiState.darkModeEnabled,
-                    onCheckedChange = { viewModel.setDarkMode(it) }
+                    title = stringResource(R.string.light_mode),
+                    subtitle = stringResource(R.string.light_mode_subtitle),
+                    checked = lightMode,
+                    icon = if (lightMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                    onCheckedChange = { themeViewModel.setLightMode(it) }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -296,8 +325,23 @@ fun ProfileScreen(
                 SettingSwitchRow(
                     title = "Daily Security Tip Notification",
                     subtitle = "Receive morning threat alerts & reminders",
-                    checked = uiState.dailyTipsEnabled,
-                    onCheckedChange = { viewModel.setDailyTips(it) }
+                    checked = dailyTipsEnabled,
+                    icon = Icons.Filled.Notifications,
+                    onCheckedChange = { checked ->
+                        if (checked) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                                    themeViewModel.setDailyTipsEnabled(true, context)
+                                } else {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                            } else {
+                                themeViewModel.setDailyTipsEnabled(true, context)
+                            }
+                        } else {
+                            themeViewModel.setDailyTipsEnabled(false, context)
+                        }
+                    }
                 )
             }
 
@@ -311,7 +355,7 @@ fun ProfileScreen(
                     Text(
                         text = "About CyberShield",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -320,7 +364,7 @@ fun ProfileScreen(
                 Text(
                     text = "CyberShield 2.0 is a mobile cybersecurity suite designed to safeguard users against phishing, weak passwords, and digital threats.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider(color = BorderColor)
@@ -329,8 +373,8 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Application Version", color = TextSecondary)
-                    Text(text = "v2.0.0 (Build 2025)", color = TextPrimary, fontWeight = FontWeight.Medium)
+                    Text(text = "Application Version", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = "v2.0.0 (Build 2025)", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -363,11 +407,11 @@ fun ProfileScreen(
         if (uiState.showEditDialog && !uiState.isDemoUser) {
             AlertDialog(
                 onDismissRequest = { viewModel.setEditDialogVisible(false) },
-                containerColor = DarkCardSurface,
-                title = { Text("Edit Profile", color = TextPrimary, fontWeight = FontWeight.Bold) },
+                containerColor = MaterialTheme.colorScheme.surface,
+                title = { Text("Edit Profile", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                 text = {
                     Column {
-                        Text("Update your display name below:", color = TextSecondary, fontSize = 13.sp)
+                        Text("Update your display name below:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                         Spacer(modifier = Modifier.height(12.dp))
                         CyberTextField(
                             value = editNameInput,
@@ -382,12 +426,12 @@ fun ProfileScreen(
                         onClick = { viewModel.updateDisplayName(editNameInput) {} },
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                     ) {
-                        Text("Save", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text("Save", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { viewModel.setEditDialogVisible(false) }) {
-                        Text("Cancel", color = TextSecondary)
+                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )
@@ -397,9 +441,9 @@ fun ProfileScreen(
         if (uiState.showLogoutDialog) {
             AlertDialog(
                 onDismissRequest = { viewModel.setLogoutDialogVisible(false) },
-                containerColor = DarkCardSurface,
-                title = { Text("Confirm Logout", color = TextPrimary, fontWeight = FontWeight.Bold) },
-                text = { Text("Are you sure you want to log out of CyberShield?", color = TextSecondary) },
+                containerColor = MaterialTheme.colorScheme.surface,
+                title = { Text("Confirm Logout", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
+                text = { Text("Are you sure you want to log out of CyberShield?", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -408,12 +452,12 @@ fun ProfileScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
                     ) {
-                        Text("Logout", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text("Logout", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { viewModel.setLogoutDialogVisible(false) }) {
-                        Text("Cancel", color = TextSecondary)
+                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )
@@ -423,9 +467,9 @@ fun ProfileScreen(
         if (uiState.showDeleteDialog && !uiState.isDemoUser) {
             AlertDialog(
                 onDismissRequest = { viewModel.setDeleteDialogVisible(false) },
-                containerColor = DarkCardSurface,
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text("Delete Account", color = DangerRed, fontWeight = FontWeight.Bold) },
-                text = { Text("Warning: This action is permanent and will delete all your scan history, quiz records, and Firebase account data.", color = TextSecondary) },
+                text = { Text("Warning: This action is permanent and will delete all your scan history, quiz records, and Firebase account data.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -436,12 +480,12 @@ fun ProfileScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
                     ) {
-                        Text("Delete", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text("Delete", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { viewModel.setDeleteDialogVisible(false) }) {
-                        Text("Cancel", color = TextSecondary)
+                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )
@@ -458,9 +502,9 @@ fun StatCard(title: String, value: String, icon: ImageVector, color: Color) {
         ) {
             Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontSize = 11.sp)
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
     }
 }
@@ -475,27 +519,31 @@ fun InfoRow(label: String, value: String, icon: ImageVector) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(imageVector = icon, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = label, color = TextSecondary)
+            Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(text = value, color = TextPrimary, fontWeight = FontWeight.Medium)
+        Text(text = value, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-fun SettingSwitchRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun SettingSwitchRow(title: String, subtitle: String, checked: Boolean, icon: ImageVector, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = TextPrimary, fontWeight = FontWeight.Medium)
-            Text(text = subtitle, color = TextSecondary, fontSize = 11.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+            Icon(imageVector = icon, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(text = title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                Text(text = subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedThumbColor = TextPrimary, checkedTrackColor = PrimaryBlue)
+            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = PrimaryBlue)
         )
     }
 }
