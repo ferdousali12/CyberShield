@@ -45,7 +45,7 @@ fun MessageScamScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -53,17 +53,17 @@ fun MessageScamScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        CyberCard(borderColor = BorderColor) {
+        CyberCard(borderColor = MaterialTheme.colorScheme.outline) {
             Text(
                 text = "SMS, WhatsApp & Email Fraud Analyzer",
                 style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Paste suspicious text messages, notifications, or emails to inspect for phishing, impersonation, urgency traps, and financial fraud indicators.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -93,9 +93,9 @@ fun MessageScamScreen(
                 TextButton(
                     onClick = { messageInput = ""; scanResult = null }
                 ) {
-                    Icon(imageVector = Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(16.dp), tint = TextMuted)
+                    Icon(imageVector = Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "Clear", color = TextMuted, fontSize = 12.sp)
+                    Text(text = "Clear", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
 
@@ -104,18 +104,18 @@ fun MessageScamScreen(
             OutlinedTextField(
                 value = messageInput,
                 onValueChange = { messageInput = it },
-                label = { Text("Paste suspicious message here...", color = TextSecondary) },
+                label = { Text("Paste suspicious message here...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(150.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = DarkCardSurfaceVariant,
-                    unfocusedContainerColor = DarkCardSurface,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                     focusedBorderColor = PrimaryBlue,
-                    unfocusedBorderColor = BorderColor,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 )
             )
 
@@ -125,7 +125,7 @@ fun MessageScamScreen(
             Text(
                 text = "🛡️ Privacy Note: CyberShield never reads your SMS or WhatsApp messages automatically. All analysis is performed locally via manual paste.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp
             )
 
@@ -136,7 +136,7 @@ fun MessageScamScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = PrimaryBlue, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(text = "Analyzing scam heuristics & language patterns...", color = TextPrimary)
+                        Text(text = "Analyzing scam heuristics & language patterns...", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             } else {
@@ -239,7 +239,7 @@ fun MessageScamScreen(
                             Text(
                                 text = "Risk Score: ${result.score}/100",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp
                             )
                         }
@@ -248,16 +248,16 @@ fun MessageScamScreen(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = BorderColor)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(text = "Detection Findings & Indicators:", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                Text(text = "Detection Findings & Indicators:", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 result.findings.forEach { finding ->
                     Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                         Text(text = "• ", color = color, fontWeight = FontWeight.Bold)
-                        Text(text = finding, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        Text(text = finding, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 
@@ -265,14 +265,14 @@ fun MessageScamScreen(
 
                 // Disclaimer
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text = "⚠️ Disclaimer: Heuristic analysis cannot guarantee 100% safety. Never share OTPs, passwords, or personal funds based on unsolicited text messages.",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }

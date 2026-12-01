@@ -35,7 +35,7 @@ fun ProtectionCenterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -61,13 +61,13 @@ fun ProtectionCenterScreen(
                     Text(
                         text = "All Security Modules Active",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Tap Personal Security Score for deep device audit.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
@@ -88,7 +88,7 @@ fun ProtectionCenterScreen(
         Text(
             text = "Threat Detection & Scanning",
             style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -129,7 +129,7 @@ fun ProtectionCenterScreen(
         Text(
             text = "Identity & Credential Vault",
             style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -170,7 +170,7 @@ fun ProtectionCenterScreen(
         Text(
             text = "Emergency Response",
             style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -197,7 +197,7 @@ fun ToolItemCard(
 ) {
     CyberCard(
         modifier = Modifier.clickable { onClick() },
-        borderColor = BorderColor
+        borderColor = MaterialTheme.colorScheme.outline
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -206,7 +206,7 @@ fun ToolItemCard(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(DarkCardSurfaceVariant, RoundedCornerShape(12.dp)),
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -222,20 +222,20 @@ fun ToolItemCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
             }
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = TextMuted
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

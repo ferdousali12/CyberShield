@@ -83,13 +83,13 @@ fun HomeScreen(
     )
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
@@ -99,7 +99,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = WarningOrangeBg),
+                        colors = CardDefaults.cardColors(containerColor = WarningOrange.copy(alpha = 0.2f)),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
@@ -135,17 +135,16 @@ fun HomeScreen(
                             Text(
                                 text = "Welcome back,",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = uiState.userName,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = TextPrimary,
+                                color = MaterialTheme.colorScheme.onBackground,
                                 fontWeight = FontWeight.Bold
                             )
                         }
 
-                        // Real state status badge: PROTECTED (green) >=71, ATTENTION (amber) 41-70, AT RISK (red) 0-40
                         val (badgeLabel, badgeStatus) = when {
                             uiState.securityScore >= 71 -> "PROTECTED" to CyberStatus.SAFE
                             uiState.securityScore >= 41 -> "ATTENTION" to CyberStatus.WARNING
@@ -174,10 +173,10 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(
                                     Brush.verticalGradient(
-                                        colors = listOf(DarkCardSurface, Color(0xFF0F1A33))
+                                        colors = listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant)
                                     )
                                 )
-                                .border(1.dp, BorderColor, RoundedCornerShape(20.dp))
+                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
                                 .padding(20.dp)
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
@@ -199,13 +198,13 @@ fun HomeScreen(
                                             Text(
                                                 text = "${uiState.securityScore}",
                                                 style = MaterialTheme.typography.headlineLarge.copy(fontSize = 44.sp),
-                                                color = TextPrimary,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 text = " / 100",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = TextSecondary,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(bottom = 6.dp)
                                             )
                                         }
@@ -230,7 +229,7 @@ fun HomeScreen(
                                             progress = { animatedScoreProgress },
                                             modifier = Modifier.size(68.dp),
                                             color = AccentCyan,
-                                            trackColor = DarkCardSurfaceVariant,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
                                             strokeWidth = 6.dp
                                         )
                                         Icon(
@@ -248,7 +247,7 @@ fun HomeScreen(
                                 OutlinedTextField(
                                     value = uiState.smartPasteText,
                                     onValueChange = { viewModel.updateSmartPaste(it) },
-                                    placeholder = { Text("Paste a link, message or number to check", color = TextSecondary, fontSize = 13.sp) },
+                                    placeholder = { Text("Paste a link, message or number to check", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(12.dp),
                                     singleLine = true,
@@ -268,12 +267,12 @@ fun HomeScreen(
                                         }
                                     },
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = DarkCardSurfaceVariant,
-                                        unfocusedContainerColor = DarkCardSurface,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                                         focusedBorderColor = PrimaryBlue,
-                                        unfocusedBorderColor = BorderColor,
-                                        focusedTextColor = TextPrimary,
-                                        unfocusedTextColor = TextPrimary
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                                     )
                                 )
 
@@ -318,7 +317,7 @@ fun HomeScreen(
                         Text(
                             text = "Protection Suite",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                            color = TextPrimary
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(
@@ -352,7 +351,7 @@ fun HomeScreen(
                         Text(
                             text = "Needs attention",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                            color = TextPrimary
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -370,9 +369,9 @@ fun HomeScreen(
                                     Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(28.dp))
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = "You are all caught up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                        Text(text = "You are all caught up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                         Spacer(modifier = Modifier.height(2.dp))
-                                        Text(text = "All security checks and weekly modules are up to date.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontSize = 12.sp)
+                                        Text(text = "All security checks and weekly modules are up to date.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -397,11 +396,11 @@ fun HomeScreen(
                                             Icon(imageVector = Icons.Default.Warning, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(24.dp))
                                             Spacer(modifier = Modifier.width(12.dp))
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(text = item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                                Text(text = item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                                 Spacer(modifier = Modifier.height(2.dp))
-                                                Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, fontSize = 12.sp)
+                                                Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                                             }
-                                            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = null, tint = TextMuted)
+                                            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -426,7 +425,7 @@ fun HomeScreen(
                             Text(
                                 text = "Recent activity",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                                color = TextPrimary
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             TextButton(onClick = onNavigateToHistory) {
                                 Text(text = "View all", color = PrimaryBlue)
@@ -439,17 +438,17 @@ fun HomeScreen(
                                 SkeletonCardBlock()
                             }
                         } else if (uiState.recentScans.isEmpty()) {
-                            CyberCard(borderColor = BorderColor) {
+                            CyberCard(borderColor = MaterialTheme.colorScheme.outline) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(imageVector = Icons.Default.History, contentDescription = null, tint = TextMuted, modifier = Modifier.size(28.dp))
+                                    Icon(imageVector = Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Text(
                                         text = "No scans yet. Check your first link above.",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = TextSecondary
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -487,14 +486,14 @@ fun HomeScreen(
                                                     Text(
                                                         text = scan.target,
                                                         style = MaterialTheme.typography.bodyLarge,
-                                                        color = TextPrimary,
+                                                        color = MaterialTheme.colorScheme.onSurface,
                                                         fontWeight = FontWeight.Bold,
                                                         maxLines = 1
                                                     )
                                                     Text(
                                                         text = "${formatTimeAgo(scan.scannedAt)} • ${scan.type}",
                                                         style = MaterialTheme.typography.bodyMedium,
-                                                        color = TextSecondary,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         fontSize = 11.sp
                                                     )
                                                 }
@@ -530,7 +529,7 @@ fun HomeScreen(
                                 Text(
                                     text = uiState.dailyTip,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 TextButton(
@@ -565,9 +564,9 @@ fun ToolTile(title: String, icon: ImageVector, iconColor: Color, onClick: () -> 
             .scale(scale)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .border(1.dp, BorderColor, RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
             .clickable(interactionSource = interactionSource, indication = null) { onClick() },
-        colors = CardDefaults.cardColors(containerColor = DarkCardSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -582,7 +581,7 @@ fun ToolTile(title: String, icon: ImageVector, iconColor: Color, onClick: () -> 
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
                 maxLines = 1
@@ -598,7 +597,7 @@ fun HeroSkeletonCard() {
             .fillMaxWidth()
             .height(220.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(DarkCardSurfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
     )
 }
 
@@ -609,7 +608,7 @@ fun SkeletonCardBlock() {
             .fillMaxWidth()
             .height(68.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(DarkCardSurfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
     )
 }
 

@@ -42,7 +42,7 @@ fun ScanHistoryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
         CyberTopBar(
@@ -55,7 +55,7 @@ fun ScanHistoryScreen(
         if (isOffline) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = WarningOrangeBg),
+                colors = CardDefaults.cardColors(containerColor = WarningOrange.copy(alpha = 0.2f)),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Row(
@@ -78,20 +78,20 @@ fun ScanHistoryScreen(
         // Tabs for Scans vs Quiz Results
         TabRow(
             selectedTabIndex = selectedTab,
-            containerColor = DarkCardSurface,
+            containerColor = MaterialTheme.colorScheme.surface,
             contentColor = PrimaryBlue
         ) {
             Tab(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
-                text = { Text("URL Scans (${uiState.scans.size})", color = if (selectedTab == 0) PrimaryBlue else TextSecondary) },
-                icon = { Icon(imageVector = Icons.Default.History, contentDescription = null, tint = if (selectedTab == 0) PrimaryBlue else TextSecondary) }
+                text = { Text("URL Scans (${uiState.scans.size})", color = if (selectedTab == 0) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
+                icon = { Icon(imageVector = Icons.Default.History, contentDescription = null, tint = if (selectedTab == 0) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) }
             )
             Tab(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
-                text = { Text("Quiz Results (${uiState.quizResults.size})", color = if (selectedTab == 1) PrimaryBlue else TextSecondary) },
-                icon = { Icon(imageVector = Icons.Default.Quiz, contentDescription = null, tint = if (selectedTab == 1) PrimaryBlue else TextSecondary) }
+                text = { Text("Quiz Results (${uiState.quizResults.size})", color = if (selectedTab == 1) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
+                icon = { Icon(imageVector = Icons.Default.Quiz, contentDescription = null, tint = if (selectedTab == 1) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) }
             )
         }
 
@@ -145,14 +145,14 @@ fun ScanHistoryScreen(
                                         Text(
                                             text = scan.target,
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = TextPrimary,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = "Scanned on: $dateStr",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = TextSecondary,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 12.sp
                                         )
                                     }
@@ -167,7 +167,7 @@ fun ScanHistoryScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
                                                 contentDescription = "Delete Scan",
-                                                tint = TextMuted
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -200,14 +200,14 @@ fun ScanHistoryScreen(
                                         Text(
                                             text = "Cybersecurity Challenge",
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = TextPrimary,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = "Completed on: $dateStr",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = TextSecondary,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 12.sp
                                         )
                                     }
@@ -237,14 +237,14 @@ fun EmptyHistoryState(message: String) {
             Icon(
                 imageVector = Icons.Default.History,
                 contentDescription = null,
-                tint = TextMuted,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(64.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = message,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

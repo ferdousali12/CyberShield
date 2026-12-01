@@ -42,7 +42,7 @@ fun PhishingScanScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -51,17 +51,17 @@ fun PhishingScanScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Scanner Input Card
-        CyberCard(borderColor = BorderColor) {
+        CyberCard(borderColor = MaterialTheme.colorScheme.outline) {
             Text(
                 text = "Threat Detection Engine",
                 style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Paste a suspicious link to analyze heuristics, SSL validity, and phishing indicators securely.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -100,7 +100,7 @@ fun PhishingScanScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "Analyzing URL threat signatures...",
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -151,7 +151,7 @@ fun PhishingScanScreen(
                             Text(
                                 text = "Risk Score: ${result.riskScore}/100",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp
                             )
                         }
@@ -160,13 +160,13 @@ fun PhishingScanScreen(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = BorderColor)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = "Threat Analysis Findings:",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -179,7 +179,7 @@ fun PhishingScanScreen(
                         Text(
                             text = reason,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -188,14 +188,14 @@ fun PhishingScanScreen(
 
                 // Important Security Disclaimer
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text = "⚠️ Disclaimer: No automated scanner can guarantee 100% safety. Always verify domain certificates before entering personal information.",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
