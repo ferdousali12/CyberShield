@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.components.*
 import com.example.cybershield.core.theme.*
+import com.example.cybershield.core.util.PasswordAnalyzer
+import com.example.cybershield.core.util.PasswordStrength
 
 @Composable
 fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
@@ -35,10 +38,22 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
     var generatedPassword by remember { mutableStateOf(generateSecurePassword(16, true, true, true, true)) }
     val context = LocalContext.current
 
+    val analysis = remember(generatedPassword) { PasswordAnalyzer.evaluate(generatedPassword) }
+    val strengthLabel = when (analysis.strength) {
+        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> "Weak"
+        PasswordStrength.MEDIUM -> "Good"
+        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> "Strong"
+    }
+    val strengthColor = when (analysis.strength) {
+        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> DangerRed
+        PasswordStrength.MEDIUM -> WarningOrange
+        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> SuccessGreen
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -50,13 +65,13 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
             Text(
                 text = "Cryptographic Passwords",
                 style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Generate high-entropy passwords resilient against brute-force and dictionary attacks.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -65,7 +80,7 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(DarkCardSurfaceVariant, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -94,12 +109,20 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Strength label under password box
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "Strength: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = strengthLabel, style = MaterialTheme.typography.bodyMedium, color = strengthColor, fontWeight = FontWeight.Bold)
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "Length: ${passwordLength.toInt()} characters",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Slider(
                 value = passwordLength,
@@ -118,8 +141,8 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            CyberButton(
-                text = "GENERATE NEW PASSWORD",
+            PrimaryButton(
+                text = "Generate new password",
                 icon = Icons.Default.Refresh,
                 onClick = {
                     generatedPassword = generateSecurePassword(
@@ -132,6 +155,8 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
                 }
             )
         }
+
+        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 
@@ -144,11 +169,11 @@ fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedThumbColor = TextPrimary, checkedTrackColor = PrimaryBlue)
+            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = PrimaryBlue)
         )
     }
 }
