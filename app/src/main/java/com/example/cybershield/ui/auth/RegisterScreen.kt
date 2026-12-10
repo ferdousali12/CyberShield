@@ -2,7 +2,9 @@ package com.example.cybershield.ui.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
@@ -32,24 +34,28 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
 
     val uiState by authViewModel.uiState.collectAsState()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(DarkBackground)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Create Account",
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                color = TextPrimary
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -58,7 +64,7 @@ fun RegisterScreen(
                 Text(
                     text = "Join CyberShield",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -88,7 +94,12 @@ fun RegisterScreen(
                     label = "Password (min 6 chars)",
                     leadingIcon = Icons.Default.Lock,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Text(text = if (passwordVisible) "Hide" else "Show", color = PrimaryAccent, fontSize = 12.sp)
+                        }
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -98,11 +109,11 @@ fun RegisterScreen(
                     onValueChange = { confirmPassword = it; authViewModel.clearError() },
                     label = "Confirm Password",
                     leadingIcon = Icons.Default.Lock,
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Text(text = if (passwordVisible) "Hide" else "Show", color = PrimaryBlue, fontSize = 12.sp)
+                        TextButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                            Text(text = if (confirmPasswordVisible) "Hide" else "Show", color = PrimaryAccent, fontSize = 12.sp)
                         }
                     }
                 )
@@ -121,11 +132,12 @@ fun RegisterScreen(
 
                 if (uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = PrimaryBlue)
+                        CircularProgressIndicator(color = PrimaryAccent)
                     }
                 } else {
                     CyberButton(
-                        text = "REGISTER",
+                        text = "Register",
+                        containerColor = PrimaryAccent,
                         onClick = {
                             authViewModel.register(email, password, confirmPassword, onRegisterSuccess)
                         }
@@ -138,7 +150,7 @@ fun RegisterScreen(
             TextButton(onClick = onNavigateToLogin) {
                 Text(
                     text = "Already have an account? Login",
-                    color = PrimaryBlue,
+                    color = PrimaryAccent,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

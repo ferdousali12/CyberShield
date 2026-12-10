@@ -1,5 +1,6 @@
 package com.example.cybershield.ui.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -8,12 +9,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,16 +37,49 @@ fun ProtectionCenterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
+            .background(DarkBackground)
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        CyberTopBar(title = "Protection Center")
+        // Header: Protect
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(DarkCardSurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Security,
+                    contentDescription = null,
+                    tint = PrimaryAccent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = "Protect",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = TextPrimary,
+                    fontSize = 22.sp
+                )
+                Text(
+                    text = "Check links, messages, and passwords.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    fontSize = 13.sp
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Security Health Banner
-        CyberCard(borderColor = PrimaryBlue) {
+        // Top Hero Card: Scan a QR code
+        CyberCard(modifier = Modifier.clickable { onNavigateToQrScanner() }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -52,168 +87,187 @@ fun ProtectionCenterScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "PERIMETER DEFENSE",
-                        fontSize = 11.sp,
-                        color = PrimaryBlue,
-                        fontWeight = FontWeight.Bold
+                        text = "Scan a QR code",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "All Security Modules Active",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Tap Personal Security Score for deep device audit.",
+                        text = "Preview the link before you open it.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
+                        color = TextSecondary,
+                        fontSize = 13.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(
+                        onClick = onNavigateToQrScanner,
+                        modifier = Modifier.height(42.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent, contentColor = OnAccent)
+                    ) {
+                        Text(text = "Open camera", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = OnAccent)
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // QR viewfinder graphic box
+                Box(
+                    modifier = Modifier
+                        .size(76.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(DarkCardSurfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.QrCodeScanner,
+                        contentDescription = null,
+                        tint = PrimaryAccent,
+                        modifier = Modifier.size(36.dp)
                     )
                 }
-                CyberBadge(status = CyberStatus.SAFE, label = "Protected")
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        // Section: Check & detect
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "Check & detect",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = TextPrimary
+            )
 
-            CyberButton(
-                text = "VIEW SECURITY SCORE",
-                icon = Icons.Default.Speed,
-                onClick = onNavigateToSecurityScore
+            ProtectToolCard(
+                title = "Check a link",
+                subtitle = "Inspect a suspicious URL for phishing and malware",
+                icon = Icons.Default.Language,
+                onClick = onNavigateToUrlScanner
+            )
+
+            ProtectToolCard(
+                title = "Check a message",
+                subtitle = "Spot common scam signals in SMS or WhatsApp",
+                icon = Icons.AutoMirrored.Filled.Chat,
+                onClick = onNavigateToMessageScam
+            )
+
+            ProtectToolCard(
+                title = "Breach check",
+                subtitle = "Check if your email or data appeared in known data breach registries",
+                icon = Icons.Default.MarkEmailRead,
+                onClick = onNavigateToEmailBreach
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        // Section: Passwords
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "Passwords",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = TextPrimary
+            )
 
-        Text(
-            text = "Threat Detection & Scanning",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+            ProtectToolCard(
+                title = "Check password strength",
+                subtitle = "Check a password privately using local entropy analysis",
+                icon = Icons.Default.Lock,
+                onClick = onNavigateToPasswordChecker
+            )
 
-        Spacer(modifier = Modifier.height(12.dp))
+            ProtectToolCard(
+                title = "Password generator",
+                subtitle = "Create a stronger cryptographic password",
+                icon = Icons.Default.VpnKey,
+                onClick = onNavigateToPasswordGenerator
+            )
+        }
 
-        // Tool 1: URL Scanner
-        ToolItemCard(
-            title = "URL & Phishing Scanner",
-            subtitle = "Analyze links for malware, malicious TLDs & SSL issues",
-            icon = Icons.Default.Language,
-            iconColor = PrimaryBlue,
-            onClick = onNavigateToUrlScanner
-        )
+        // Bottom Attention Card: Something went wrong? (#E8B76A)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .clickable { onNavigateToIncidentGuide() },
+            colors = CardDefaults.cardColors(containerColor = WarningOrangeBg),
+            border = BorderStroke(1.dp, AttentionColor.copy(alpha = 0.4f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(WarningOrange.copy(alpha = 0.2f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SupportAgent,
+                        contentDescription = null,
+                        tint = AttentionColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Something went wrong?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = AttentionColor
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Get step-by-step recovery help",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = AttentionColor
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool 2: Message Scam Detector
-        ToolItemCard(
-            title = "Message Scam Detector",
-            subtitle = "Inspect SMS or WhatsApp messages for fraud & urgency tactics",
-            icon = Icons.AutoMirrored.Filled.Chat,
-            iconColor = WarningOrange,
-            onClick = onNavigateToMessageScam
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool 3: QR Code Scanner
-        ToolItemCard(
-            title = "QR Code Safety Inspector",
-            subtitle = "Preview and verify QR codes before opening destinations",
-            icon = Icons.Default.QrCodeScanner,
-            iconColor = AccentCyan,
-            onClick = onNavigateToQrScanner
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Identity & Credential Vault",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool 4: Password Checker
-        ToolItemCard(
-            title = "Password Strength Checker",
-            subtitle = "Evaluate entropy, length & brute-force resistance",
-            icon = Icons.Default.Lock,
-            iconColor = SuccessGreen,
-            onClick = onNavigateToPasswordChecker
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool 5: Password Generator
-        ToolItemCard(
-            title = "Secure Password Generator",
-            subtitle = "Generate robust cryptographic passwords instantly",
-            icon = Icons.Default.VpnKey,
-            iconColor = PrimaryBlue,
-            onClick = onNavigateToPasswordGenerator
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool 6: Email Breach Checker
-        ToolItemCard(
-            title = "Email Breach Checker",
-            subtitle = "Check if your email address has appeared in data leaks",
-            icon = Icons.Default.MarkEmailRead,
-            iconColor = WarningOrange,
-            onClick = onNavigateToEmailBreach
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "Emergency Response",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ToolItemCard(
-            title = "Security Incident Guide",
-            subtitle = "Step-by-step containment steps if compromised",
-            icon = Icons.Default.SupportAgent,
-            iconColor = DangerRed,
-            onClick = onNavigateToIncidentGuide
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
+        // Bottom padding so list scrolls far enough above bottom navigation
+        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 
 @Composable
-fun ToolItemCard(
+fun ProtectToolCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    iconColor: Color,
     onClick: () -> Unit
 ) {
-    CyberCard(
-        modifier = Modifier.clickable { onClick() },
-        borderColor = MaterialTheme.colorScheme.outline
-    ) {
+    CyberCard(modifier = Modifier.clickable { onClick() }) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DarkCardSurfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = iconColor,
-                    modifier = Modifier.size(24.dp)
+                    tint = PrimaryAccent,
+                    modifier = Modifier.size(22.dp)
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
@@ -222,20 +276,20 @@ fun ToolItemCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TextPrimary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = TextSecondary,
                     fontSize = 12.sp
                 )
             }
             Icon(
-                imageVector = Icons.Default.ChevronRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TextSecondary
             )
         }
     }

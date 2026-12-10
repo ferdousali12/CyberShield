@@ -2,40 +2,33 @@ package com.example.cybershield.core.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Cyber Navy Palette (Dark - Default)
-val DarkBackground = Color(0xFF0B1120)
-val DarkCardSurface = Color(0xFF131C31)
-val DarkCardSurfaceVariant = Color(0xFF1E293B)
-val BorderColor = Color(0x663B82F6) // #3B82F6 at 40%
+// Visual Identity Palette (CyberShield 2.0 Reference)
+val DarkBackground = Color(0xFF101816)
+val DarkCardSurface = Color(0xFF1C2924)
+val DarkCardSurfaceVariant = Color(0xFF243630)
+val OutlineColor = Color(0xFF2D4239)
+val BorderColor = OutlineColor
 
-val PrimaryBlue = Color(0xFF3B82F6)
-val PrimaryBlueVariant = Color(0xFF2563EB)
-val AccentCyan = Color(0xFF22D3EE)
+val TextPrimary = Color(0xFFF3F5F1)
+val TextSecondary = Color(0xFFA5B6AC)
+val TextMuted = Color(0xFF708577)
 
-val TextPrimary = Color(0xFFE5E7EB)
-val TextSecondary = Color(0xFF94A3B8)
-val TextMuted = Color(0xFF64748B)
+val PrimaryAccent = Color(0xFFB5F4C5) // Mint
+val PrimaryBlue = PrimaryAccent
+val PrimaryBlueVariant = PrimaryAccent
+val AccentCyan = PrimaryAccent
 
-// Light Palette
-val LightBackground = Color(0xFFF4F7FB)
-val LightCardSurface = Color(0xFFFFFFFF)
-val LightCardSurfaceVariant = Color(0xFFE2E8F0)
-val LightBorderColor = Color(0x402563EB) // #2563EB at 25%
+val OnAccent = Color(0xFF101816)
+val AttentionColor = Color(0xFFE8B76A)
 
-val LightPrimaryBlue = Color(0xFF2563EB)
-val LightAccentCyan = Color(0xFF0891B2)
-
-val LightTextPrimary = Color(0xFF0F172A)
-val LightTextSecondary = Color(0xFF475569)
-
-// Status Colors (Same in both)
+// Status Colors
 val SuccessGreen = Color(0xFF10B981)
-val SuccessGreenBg = Color(0xFF064E3B)
+val SuccessGreenBg = Color(0xFF0F261E)
 
-val WarningOrange = Color(0xFFF59E0B)
-val WarningOrangeBg = Color(0xFF78350F)
+val WarningOrange = Color(0xFFE8B76A)
+val WarningOrangeBg = Color(0xFF2E2415)
 
 val DangerRed = Color(0xFFEF4444)
-val DangerRedBg = Color(0xFF7F1D1D)
+val DangerRedBg = Color(0xFF2D1515)
 
-val CyberGlow = Color(0x333B82F6)
+val CyberGlow = Color(0x33B5F4C5)

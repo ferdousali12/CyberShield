@@ -2,11 +2,12 @@ package com.example.cybershield.ui.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.components.CyberButton
 import com.example.cybershield.core.components.CyberCard
-import com.example.cybershield.core.components.CyberOutlinedButton
 import com.example.cybershield.core.components.CyberTextField
 import com.example.cybershield.core.theme.*
 
@@ -38,19 +38,21 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(DarkBackground)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Shield,
                 contentDescription = null,
-                tint = PrimaryBlue,
+                tint = PrimaryAccent,
                 modifier = Modifier.size(72.dp)
             )
 
@@ -59,22 +61,22 @@ fun LoginScreen(
             Text(
                 text = "CyberShield",
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground
+                color = TextPrimary
             )
 
             Text(
                 text = "Mobile Cybersecurity Suite",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
             CyberCard {
                 Text(
-                    text = "Sign In to Your Vault",
+                    text = "Sign in to your vault",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -82,7 +84,7 @@ fun LoginScreen(
                 CyberTextField(
                     value = email,
                     onValueChange = { email = it; authViewModel.clearError() },
-                    label = "Email Address",
+                    label = "Email address",
                     leadingIcon = Icons.Default.Email,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
@@ -98,7 +100,7 @@ fun LoginScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Text(text = if (passwordVisible) "Hide" else "Show", color = PrimaryBlue, fontSize = 12.sp)
+                            Text(text = if (passwordVisible) "Hide" else "Show", color = PrimaryAccent, fontSize = 12.sp)
                         }
                     }
                 )
@@ -117,47 +119,15 @@ fun LoginScreen(
 
                 if (uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = PrimaryBlue)
+                        CircularProgressIndicator(color = PrimaryAccent)
                     }
                 } else {
                     CyberButton(
-                        text = "LOGIN",
+                        text = "Login",
                         enabled = !uiState.isLoading,
+                        containerColor = PrimaryAccent,
                         onClick = {
                             authViewModel.login(email, password, onLoginSuccess)
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // OR Divider
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
-                    Text(
-                        text = "  OR  ",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Try Demo Account Button
-                if (uiState.isLoading) {
-                    Box(modifier = Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = PrimaryBlue, modifier = Modifier.size(24.dp))
-                    }
-                } else {
-                    CyberOutlinedButton(
-                        text = "Try Demo Account",
-                        icon = Icons.Default.PlayArrow,
-                        onClick = {
-                            authViewModel.loginDemo(onLoginSuccess)
                         }
                     )
                 }
@@ -168,7 +138,7 @@ fun LoginScreen(
             TextButton(onClick = onNavigateToRegister) {
                 Text(
                     text = "Don't have an account? Register here",
-                    color = PrimaryBlue,
+                    color = PrimaryAccent,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

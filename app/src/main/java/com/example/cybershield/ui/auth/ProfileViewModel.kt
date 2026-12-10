@@ -2,7 +2,6 @@ package com.example.cybershield.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cybershield.core.util.Constants
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
@@ -29,7 +28,6 @@ data class ProfileUiState(
     val securityScore: Int = 75,
     val rank: String = "Cyber Cadet",
     val securityLevelLabel: String = "Medium",
-    val isDemoUser: Boolean = false,
     val darkModeEnabled: Boolean = true,
     val dailyTipsEnabled: Boolean = true,
     val showEditDialog: Boolean = false,
@@ -53,7 +51,6 @@ class ProfileViewModel : ViewModel() {
                 val user = auth.currentUser
                 val email = user?.email ?: ""
                 val name = user?.displayName ?: email.substringBefore("@").replaceFirstChar { it.uppercase() }
-                val isDemo = email.equals(Constants.DEMO_EMAIL, ignoreCase = true)
                 
                 val creationTimestamp = user?.metadata?.creationTimestamp ?: System.currentTimeMillis()
                 val memberSinceStr = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(creationTimestamp))
@@ -126,8 +123,7 @@ class ProfileViewModel : ViewModel() {
                         quizAverageScore = quizAvg,
                         securityScore = securityScore,
                         rank = rank,
-                        securityLevelLabel = levelLabel,
-                        isDemoUser = isDemo
+                        securityLevelLabel = levelLabel
                     )
                 }
             } catch (e: Exception) {
@@ -142,10 +138,6 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun updateDisplayName(newName: String, onComplete: () -> Unit) {
-        if (_uiState.value.isDemoUser) {
-            _uiState.update { it.copy(errorMessage = "Demo account profile cannot be modified.") }
-            return
-        }
         if (newName.isBlank()) {
             _uiState.update { it.copy(errorMessage = "Display name cannot be empty") }
             return
@@ -189,11 +181,6 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun deleteAccount(onDeleted: () -> Unit) {
-        if (_uiState.value.isDemoUser) {
-            _uiState.update { it.copy(errorMessage = "Demo account cannot be deleted.") }
-            return
-        }
-
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
@@ -227,7 +214,6 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun setEditDialogVisible(visible: Boolean) {
-        if (_uiState.value.isDemoUser) return
         _uiState.update { it.copy(showEditDialog = visible) }
     }
 
@@ -236,7 +222,6 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun setDeleteDialogVisible(visible: Boolean) {
-        if (_uiState.value.isDemoUser) return
         _uiState.update { it.copy(showDeleteDialog = visible) }
     }
 

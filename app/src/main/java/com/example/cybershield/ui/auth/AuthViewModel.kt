@@ -2,16 +2,12 @@ package com.example.cybershield.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cybershield.core.util.Constants
 import com.example.cybershield.data.repository.AuthRepository
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 
 data class AuthUiState(
     val isLoading: Boolean = false,
@@ -55,57 +51,6 @@ class AuthViewModel(
                     _uiState.update { state -> state.copy(errorMessage = error.localizedMessage ?: "Authentication failed") }
                 }
             )
-        }
-    }
-
-    fun loginDemo(onSuccess: () -> Unit) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val firebaseAuth = try {
-                FirebaseAuth.getInstance()
-            } catch (_: Exception) {
-                _uiState.update { state ->
-                    state.copy(
-                        isLoading = false,
-                        errorMessage = "Demo login failed. Check your internet connection."
-                    )
-                }
-                return@launch
-            }
-
-            try {
-                // Attempt to sign in with demo credentials
-                val authResult = firebaseAuth.signInWithEmailAndPassword(Constants.DEMO_EMAIL, Constants.DEMO_PASSWORD).await()
-                val user = authResult.user
-                if (user?.displayName.isNullOrBlank()) {
-                    val profileUpdates = userProfileChangeRequest {
-                        displayName = Constants.DEMO_DISPLAY_NAME
-                    }
-                    user?.updateProfile(profileUpdates)?.await()
-                }
-                _uiState.update { state -> state.copy(isLoading = false, isAuthenticated = true, errorMessage = null) }
-                onSuccess()
-            } catch (_: Exception) {
-                // If sign-in fails (e.g. demo user hasn't been created in Firebase Auth yet), automatically register the demo user!
-                try {
-                    val createResult = firebaseAuth.createUserWithEmailAndPassword(Constants.DEMO_EMAIL, Constants.DEMO_PASSWORD).await()
-                    val user = createResult.user
-                    val profileUpdates = userProfileChangeRequest {
-                        displayName = Constants.DEMO_DISPLAY_NAME
-                    }
-                    user?.updateProfile(profileUpdates)?.await()
-
-                    _uiState.update { state -> state.copy(isLoading = false, isAuthenticated = true, errorMessage = null) }
-                    onSuccess()
-                } catch (_: Exception) {
-                    _uiState.update { state ->
-                        state.copy(
-                            isLoading = false,
-                            errorMessage = "Demo login failed. Check your internet connection."
-                        )
-                    }
-                }
-            }
         }
     }
 

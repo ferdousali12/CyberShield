@@ -3,33 +3,25 @@ package com.example.cybershield.ui.dashboard
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,13 +53,11 @@ fun HomeScreen(
     val connectivityObserver = remember { ConnectivityObserver(context) }
     val isOffline by connectivityObserver.isOffline.collectAsState()
 
-    // Staggered entrance animation trigger
     var isVisible by remember { mutableStateOf(false) }
     LaunchedEffect(key1 = true) {
         isVisible = true
     }
 
-    // Snackbar handling
     LaunchedEffect(uiState.snackbarMessage) {
         uiState.snackbarMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -75,42 +65,35 @@ fun HomeScreen(
         }
     }
 
-    // Security score circular progress animation
-    val animatedScoreProgress by animateFloatAsState(
-        targetValue = uiState.securityScore / 100f,
-        animationSpec = tween(durationMillis = 1200),
-        label = "HeroScoreRing"
-    )
-
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = DarkBackground,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(DarkBackground)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             if (isOffline) {
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = WarningOrange.copy(alpha = 0.2f)),
-                        shape = RoundedCornerShape(8.dp)
+                        colors = CardDefaults.cardColors(containerColor = WarningOrangeBg),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Row(
                             modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(imageVector = Icons.Default.CloudOff, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(20.dp))
+                            Icon(imageVector = Icons.Default.CloudOff, contentDescription = null, tint = AttentionColor, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.offline_banner),
-                                color = WarningOrange,
+                                text = "Offline - showing saved data",
+                                color = AttentionColor,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -119,187 +102,181 @@ fun HomeScreen(
                 }
             }
 
-            // Header Section (Index 0)
+            // Top Bar: Logo + CyberShield + Notification Bell
             item {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 AnimatedVisibility(
                     visible = isVisible,
-                    enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -30 }
+                    enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -20 }
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(DarkCardSurface),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Shield,
+                                    contentDescription = null,
+                                    tint = PrimaryAccent,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = "Welcome back,",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = uiState.userName,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontWeight = FontWeight.Bold
+                                text = "CyberShield",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = TextPrimary,
+                                fontSize = 22.sp
                             )
                         }
-
-                        val (badgeLabel, badgeStatus) = when {
-                            uiState.securityScore >= 71 -> "PROTECTED" to CyberStatus.SAFE
-                            uiState.securityScore >= 41 -> "ATTENTION" to CyberStatus.WARNING
-                            else -> "AT RISK" to CyberStatus.DANGER
+                        IconButton(
+                            onClick = { viewModel.setSnackbarMessage("No new notifications") },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(DarkCardSurface)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = "Notifications",
+                                tint = TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
-                        CyberBadge(status = badgeStatus, label = badgeLabel)
                     }
                 }
             }
 
-            // Hero Card Section (Index 1)
+            // Greeting & Hero Header: "Check before you click."
             item {
                 AnimatedVisibility(
                     visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 60)) + slideInVertically(tween(400, delayMillis = 60)) { 40 }
+                    enter = fadeIn(tween(400, delayMillis = 50)) + slideInVertically(tween(400, delayMillis = 50)) { 20 }
                 ) {
-                    if (uiState.isLoading) {
-                        HeroSkeletonCard()
-                    } else {
-                        val attentionCount = uiState.attentionItems.size
-                        val statusLineText = if (attentionCount == 0) "All systems secured" else "$attentionCount things need attention"
+                    Column {
+                        Text(
+                            text = "Hi, ${uiState.userName}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Check before\nyou click.",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 36.sp,
+                                lineHeight = 40.sp
+                            ),
+                            color = TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "A little check. More peace of mind.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
 
-                        Box(
+            // Link or message input & Check now button
+            item {
+                AnimatedVisibility(
+                    visible = isVisible,
+                    enter = fadeIn(tween(400, delayMillis = 100)) + slideInVertically(tween(400, delayMillis = 100)) { 20 }
+                ) {
+                    CyberCard {
+                        Text(
+                            text = "Link or message",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextSecondary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = uiState.smartPasteText,
+                            onValueChange = { viewModel.updateSmartPaste(it) },
+                            placeholder = { Text("Paste something to check", color = TextMuted, fontSize = 14.sp) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            singleLine = true,
+                            trailingIcon = {
+                                IconButton(
+                                    onClick = {
+                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        val clip = clipboard.primaryClip
+                                        if (clip != null && clip.itemCount > 0) {
+                                            val pastedText = clip.getItemAt(0).text?.toString() ?: ""
+                                            viewModel.updateSmartPaste(pastedText)
+                                            viewModel.setSnackbarMessage("Pasted from clipboard")
+                                        }
+                                    }
+                                ) {
+                                    Icon(imageVector = Icons.Default.ContentPaste, contentDescription = "Paste", tint = TextSecondary)
+                                }
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = DarkCardSurfaceVariant,
+                                unfocusedContainerColor = DarkCardSurfaceVariant,
+                                focusedBorderColor = PrimaryAccent,
+                                unfocusedBorderColor = OutlineColor,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Button(
+                            onClick = {
+                                val text = uiState.smartPasteText.trim()
+                                if (text.isBlank()) {
+                                    viewModel.setSnackbarMessage("Paste something to check")
+                                } else {
+                                    val isUrl = text.startsWith("http://", ignoreCase = true) ||
+                                            text.startsWith("https://", ignoreCase = true) ||
+                                            text.startsWith("www.", ignoreCase = true) ||
+                                            (text.contains(".") && !text.contains(" ") && text.length < 100)
+
+                                    if (isUrl) {
+                                        onNavigateToUrlScanner(text)
+                                    } else {
+                                        onNavigateToMessageScam(text)
+                                    }
+                                }
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant)
-                                    )
-                                )
-                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-                                .padding(20.dp)
+                                .height(54.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = PrimaryAccent,
+                                contentColor = OnAccent
+                            )
                         ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column {
-                                        Text(
-                                            text = "SECURITY SCORE",
-                                            fontSize = 11.sp,
-                                            color = AccentCyan,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 1.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Row(verticalAlignment = Alignment.Bottom) {
-                                            Text(
-                                                text = "${uiState.securityScore}",
-                                                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 44.sp),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                            Text(
-                                                text = " / 100",
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(bottom = 6.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = statusLineText,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (attentionCount > 0) WarningOrange else SuccessGreen,
-                                            fontWeight = FontWeight.Medium,
-                                            fontSize = 13.sp
-                                        )
-                                    }
-
-                                    // Animated Circular Score Ring in Cyan (#22D3EE)
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .size(76.dp)
-                                            .clickable { onNavigateToSecurityScore() }
-                                    ) {
-                                        CircularProgressIndicator(
-                                            progress = { animatedScoreProgress },
-                                            modifier = Modifier.size(68.dp),
-                                            color = AccentCyan,
-                                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                            strokeWidth = 6.dp
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Shield,
-                                            contentDescription = null,
-                                            tint = AccentCyan,
-                                            modifier = Modifier.size(28.dp)
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(20.dp))
-
-                                // Smart Paste Bar
-                                OutlinedTextField(
-                                    value = uiState.smartPasteText,
-                                    onValueChange = { viewModel.updateSmartPaste(it) },
-                                    placeholder = { Text("Paste a link, message or number to check", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    singleLine = true,
-                                    trailingIcon = {
-                                        IconButton(
-                                            onClick = {
-                                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                val clip = clipboard.primaryClip
-                                                if (clip != null && clip.itemCount > 0) {
-                                                    val pastedText = clip.getItemAt(0).text?.toString() ?: ""
-                                                    viewModel.updateSmartPaste(pastedText)
-                                                    viewModel.setSnackbarMessage("Pasted from clipboard")
-                                                }
-                                            }
-                                        ) {
-                                            Icon(imageVector = Icons.Default.ContentPaste, contentDescription = "Paste", tint = AccentCyan)
-                                        }
-                                    },
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                        focusedBorderColor = PrimaryBlue,
-                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-                                    )
-                                )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                // Check Now Button with Smart Routing
-                                CyberButton(
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
                                     text = "Check now",
-                                    icon = Icons.Default.Search,
-                                    containerColor = PrimaryBlue,
-                                    onClick = {
-                                        val text = uiState.smartPasteText.trim()
-                                        if (text.isBlank()) {
-                                            viewModel.setSnackbarMessage("Paste something to check")
-                                        } else {
-                                            val isUrl = text.startsWith("http://", ignoreCase = true) ||
-                                                    text.startsWith("https://", ignoreCase = true) ||
-                                                    text.startsWith("www.", ignoreCase = true) ||
-                                                    (text.contains(".") && !text.contains(" ") && text.length < 100)
-
-                                            if (isUrl) {
-                                                onNavigateToUrlScanner(text)
-                                            } else {
-                                                onNavigateToMessageScam(text)
-                                            }
-                                        }
-                                    }
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
                         }
@@ -307,114 +284,105 @@ fun HomeScreen(
                 }
             }
 
-            // Tools Row Section (Index 2): 4 compact tiles with specific icon colors
+            // Shortcuts Row: Scan QR, Passwords, Breach check
             item {
                 AnimatedVisibility(
                     visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 120)) + slideInVertically(tween(400, delayMillis = 120)) { 40 }
+                    enter = fadeIn(tween(400, delayMillis = 150)) + slideInVertically(tween(400, delayMillis = 150)) { 20 }
                 ) {
-                    Column {
-                        Text(
-                            text = "Protection Suite",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            ShortcutCard(title = "Scan QR", icon = Icons.Default.QrCodeScanner, onClick = onNavigateToQrScanner)
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            ShortcutCard(title = "Breach check", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                        }
+                    }
+                }
+            }
+
+            // Security checkup card
+            item {
+                AnimatedVisibility(
+                    visible = isVisible,
+                    enter = fadeIn(tween(400, delayMillis = 200)) + slideInVertically(tween(400, delayMillis = 200)) { 20 }
+                ) {
+                    CyberCard(modifier = Modifier.clickable { onNavigateToSecurityScore() }) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(modifier = Modifier.weight(1f)) {
-                                ToolTile(title = "Scan URL", icon = Icons.Default.Language, iconColor = PrimaryBlue, onClick = { onNavigateToUrlScanner("") })
+                            Column {
+                                Text(
+                                    text = "Your security checkup",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "3 of 5 complete",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary,
+                                    fontSize = 13.sp
+                                )
                             }
-                            Box(modifier = Modifier.weight(1f)) {
-                                ToolTile(title = "Message", icon = Icons.AutoMirrored.Filled.Chat, iconColor = WarningOrange, onClick = { onNavigateToMessageScam("") })
-                            }
-                            Box(modifier = Modifier.weight(1f)) {
-                                ToolTile(title = "QR Code", icon = Icons.Default.QrCodeScanner, iconColor = AccentCyan, onClick = onNavigateToQrScanner)
-                            }
-                            Box(modifier = Modifier.weight(1f)) {
-                                ToolTile(title = "Password", icon = Icons.Default.Lock, iconColor = SuccessGreen, onClick = onNavigateToPasswordChecker)
-                            }
+                            Text(
+                                text = "60%",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryAccent
+                            )
                         }
-                    }
-                }
-            }
 
-            // Needs Attention Section (Index 3)
-            item {
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 180)) + slideInVertically(tween(400, delayMillis = 180)) { 40 }
-                ) {
-                    Column {
-                        Text(
-                            text = "Needs attention",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                            color = MaterialTheme.colorScheme.onBackground
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        LinearProgressIndicator(
+                            progress = { 0.60f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp)),
+                            color = PrimaryAccent,
+                            trackColor = DarkCardSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
 
-                        if (uiState.isLoading) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SkeletonCardBlock()
-                            }
-                        } else if (uiState.attentionItems.isEmpty()) {
-                            // All caught up green card
-                            CyberCard(borderColor = SuccessGreen) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(28.dp))
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = "You are all caught up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(text = "All security checks and weekly modules are up to date.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                                    }
-                                }
-                            }
-                        } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                uiState.attentionItems.forEach { item ->
-                                    CyberCard(
-                                        modifier = Modifier.clickable {
-                                            when (item.route) {
-                                                "phishing" -> onNavigateToUrlScanner("")
-                                                "email_breach" -> onNavigateToPasswordGenerator()
-                                                "quiz" -> onNavigateToQuiz()
-                                                else -> onNavigateToUrlScanner("")
-                                            }
-                                        },
-                                        borderColor = WarningOrange.copy(alpha = 0.5f)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(imageVector = Icons.Default.Warning, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(24.dp))
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(text = item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                                                Spacer(modifier = Modifier.height(2.dp))
-                                                Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                                            }
-                                            Icon(imageVector = Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
-                                    }
-                                }
-                            }
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Continue checkup",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryAccent
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = PrimaryAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
                 }
             }
 
-            // Recent Activity Section (Index 4)
+            // Recent checks section
             item {
                 AnimatedVisibility(
                     visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 240)) + slideInVertically(tween(400, delayMillis = 240)) { 40 }
+                    enter = fadeIn(tween(400, delayMillis = 250)) + slideInVertically(tween(400, delayMillis = 250)) { 20 }
                 ) {
                     Column {
                         Row(
@@ -423,82 +391,84 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Recent activity",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-                                color = MaterialTheme.colorScheme.onBackground
+                                text = "Recent checks",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = TextPrimary
                             )
                             TextButton(onClick = onNavigateToHistory) {
-                                Text(text = "View all", color = PrimaryBlue)
+                                Text(text = "View all", color = PrimaryAccent, fontWeight = FontWeight.Bold)
                             }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         if (uiState.isLoading) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SkeletonCardBlock()
+                            Box(modifier = Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = PrimaryAccent)
                             }
                         } else if (uiState.recentScans.isEmpty()) {
-                            CyberCard(borderColor = MaterialTheme.colorScheme.outline) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(imageVector = Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Text(
-                                        text = "No scans yet. Check your first link above.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                            CyberCard {
+                                Text(
+                                    text = "No recent checks recorded yet. Paste a link above to start.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary
+                                )
                             }
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 uiState.recentScans.forEach { scan ->
-                                    val isSafe = scan.result.equals("Safe", ignoreCase = true)
-                                    val isSuspicious = scan.result.equals("Suspicious", ignoreCase = true)
-                                    val statusColor = when {
-                                        isSafe -> SuccessGreen
-                                        isSuspicious -> WarningOrange
-                                        else -> DangerRed
-                                    }
-                                    val badgeStatus = when {
-                                        isSafe -> CyberStatus.SAFE
-                                        isSuspicious -> CyberStatus.WARNING
-                                        else -> CyberStatus.DANGER
-                                    }
-
-                                    CyberCard(borderColor = statusColor.copy(alpha = 0.4f)) {
+                                    CyberCard {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                                Icon(
-                                                    imageVector = if (isSafe) Icons.Default.Security else Icons.Default.Warning,
-                                                    contentDescription = null,
-                                                    tint = statusColor,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(40.dp)
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(DarkCardSurfaceVariant),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Language,
+                                                        contentDescription = null,
+                                                        tint = PrimaryAccent,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Column {
                                                     Text(
                                                         text = scan.target,
                                                         style = MaterialTheme.typography.bodyLarge,
-                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        color = TextPrimary,
                                                         fontWeight = FontWeight.Bold,
                                                         maxLines = 1
                                                     )
                                                     Text(
-                                                        text = "${formatTimeAgo(scan.scannedAt)} • ${scan.type}",
+                                                        text = "Link • ${formatTimeAgo(scan.scannedAt)}",
                                                         style = MaterialTheme.typography.bodyMedium,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        fontSize = 11.sp
+                                                        color = TextSecondary,
+                                                        fontSize = 12.sp
                                                     )
                                                 }
                                             }
-                                            CyberBadge(status = badgeStatus, label = scan.result)
+
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(SuccessGreen.copy(alpha = 0.15f))
+                                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                                            ) {
+                                                Text(
+                                                    text = "No flags",
+                                                    color = SuccessGreen,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -508,108 +478,44 @@ fun HomeScreen(
                 }
             }
 
-            // Bottom Banner Section (Index 5): Merged Daily Tip & Challenge Card
             item {
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 300)) + slideInVertically(tween(400, delayMillis = 300)) { 40 }
-                ) {
-                    CyberCard(borderColor = AccentCyan.copy(alpha = 0.5f)) {
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(24.dp))
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "DAILY SECURITY TIP",
-                                    fontSize = 11.sp,
-                                    color = AccentCyan,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = uiState.dailyTip,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                                TextButton(
-                                    onClick = onNavigateToDailyChallenge,
-                                    contentPadding = PaddingValues(0.dp)
-                                ) {
-                                    Text(
-                                        text = "Take today's challenge +50 XP →",
-                                        color = PrimaryBlue,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }
 }
 
 @Composable
-fun ToolTile(title: String, icon: ImageVector, iconColor: Color, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(targetValue = if (isPressed) 0.94f else 1f, animationSpec = spring(dampingRatio = 0.4f), label = "TileScale")
-
+fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
     Card(
         modifier = Modifier
-            .scale(scale)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
-            .clickable(interactionSource = interactionSource, indication = null) { onClick() },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .height(84.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, OutlineColor, RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        colors = CardDefaults.cardColors(containerColor = DarkCardSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 4.dp),
+                .fillMaxSize()
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(imageVector = icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(26.dp))
-            Spacer(modifier = Modifier.height(8.dp))
+            Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = TextPrimary,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
                 maxLines = 1
             )
         }
     }
-}
-
-@Composable
-fun HeroSkeletonCard() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-    )
-}
-
-@Composable
-fun SkeletonCardBlock() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(68.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-    )
 }
 
 fun formatTimeAgo(timestamp: Long): String {

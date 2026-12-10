@@ -29,21 +29,21 @@ enum class CyberStatus {
 @Composable
 fun CyberCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = MaterialTheme.colorScheme.outline,
+    borderColor: Color = OutlineColor,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .clip(RoundedCornerShape(20.dp))
+            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(20.dp)),
+        colors = CardDefaults.cardColors(containerColor = DarkCardSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             content = content
         )
     }
@@ -56,7 +56,7 @@ fun CyberButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    containerColor: Color = PrimaryBlue
+    containerColor: Color = PrimaryAccent
 ) {
     Button(
         onClick = onClick,
@@ -64,12 +64,12 @@ fun CyberButton(
             .fillMaxWidth()
             .height(52.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = Color.White,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            contentColor = OnAccent,
+            disabledContainerColor = DarkCardSurfaceVariant,
+            disabledContentColor = TextMuted
         )
     ) {
         Row(
@@ -106,9 +106,9 @@ fun CyberOutlinedButton(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, PrimaryBlue),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryBlue)
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, PrimaryAccent),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryAccent)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -147,26 +147,26 @@ fun CyberTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        label = { Text(label, color = TextSecondary) },
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         singleLine = singleLine,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         leadingIcon = if (leadingIcon != null) {
-            { Icon(imageVector = leadingIcon, contentDescription = null, tint = PrimaryBlue) }
+            { Icon(imageVector = leadingIcon, contentDescription = null, tint = PrimaryAccent) }
         } else null,
         trailingIcon = trailingIcon,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedBorderColor = PrimaryBlue,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedLabelColor = PrimaryBlue,
-            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = PrimaryBlue
+            focusedContainerColor = DarkCardSurfaceVariant,
+            unfocusedContainerColor = DarkCardSurface,
+            focusedBorderColor = PrimaryAccent,
+            unfocusedBorderColor = OutlineColor,
+            focusedLabelColor = PrimaryAccent,
+            unfocusedLabelColor = TextSecondary,
+            focusedTextColor = TextPrimary,
+            unfocusedTextColor = TextPrimary,
+            cursorColor = PrimaryAccent
         )
     )
 }
@@ -178,10 +178,10 @@ fun CyberBadge(
     modifier: Modifier = Modifier
 ) {
     val (bgColor, textColor) = when (status) {
-        CyberStatus.SAFE -> SuccessGreen.copy(alpha = 0.15f) to SuccessGreen
-        CyberStatus.WARNING -> WarningOrange.copy(alpha = 0.15f) to WarningOrange
-        CyberStatus.DANGER -> DangerRed.copy(alpha = 0.15f) to DangerRed
-        CyberStatus.INFO -> MaterialTheme.colorScheme.surfaceVariant to PrimaryBlue
+        CyberStatus.SAFE -> SuccessGreen.copy(alpha = 0.2f) to SuccessGreen
+        CyberStatus.WARNING -> AttentionColor.copy(alpha = 0.2f) to AttentionColor
+        CyberStatus.DANGER -> DangerRed.copy(alpha = 0.2f) to DangerRed
+        CyberStatus.INFO -> DarkCardSurfaceVariant to PrimaryAccent
     }
 
     Box(
@@ -215,7 +215,7 @@ fun CyberTopBar(
                 Icon(
                     imageVector = Icons.Default.Shield,
                     contentDescription = null,
-                    tint = PrimaryBlue,
+                    tint = PrimaryAccent,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -224,7 +224,7 @@ fun CyberTopBar(
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = TextPrimary
                 )
             }
         },
@@ -234,15 +234,15 @@ fun CyberTopBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onBackground
+                        tint = TextPrimary
                     )
                 }
             }
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onBackground
+            containerColor = DarkBackground,
+            titleContentColor = TextPrimary
         )
     )
 }
