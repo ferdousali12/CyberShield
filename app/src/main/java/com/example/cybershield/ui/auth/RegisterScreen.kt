@@ -42,14 +42,15 @@ fun RegisterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DarkBackground)
-            .padding(24.dp),
+            .imePadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(
@@ -83,7 +84,8 @@ fun RegisterScreen(
                     onValueChange = { email = it; authViewModel.clearError() },
                     label = "Email Address",
                     leadingIcon = Icons.Default.Email,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    errorText = uiState.emailError
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -91,7 +93,7 @@ fun RegisterScreen(
                 CyberTextField(
                     value = password,
                     onValueChange = { password = it; authViewModel.clearError() },
-                    label = "Password (min 6 chars)",
+                    label = "Password",
                     leadingIcon = Icons.Default.Lock,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -139,7 +141,7 @@ fun RegisterScreen(
                         text = "Register",
                         containerColor = PrimaryAccent,
                         onClick = {
-                            authViewModel.register(email, password, confirmPassword, onRegisterSuccess)
+                            authViewModel.register(fullName, email, password, confirmPassword, onRegisterSuccess)
                         }
                     )
                 }
@@ -147,7 +149,7 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TextButton(onClick = onNavigateToLogin) {
+            TextButton(onClick = onNavigateToLogin, enabled = !uiState.isLoading) {
                 Text(
                     text = "Already have an account? Login",
                     color = PrimaryAccent,

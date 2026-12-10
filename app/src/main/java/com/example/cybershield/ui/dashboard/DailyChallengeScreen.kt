@@ -61,7 +61,7 @@ fun DailyChallengeScreen(
                         Text(text = "Date: ${uiState.currentDate} • Earn +50 XP", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                     }
                     if (uiState.alreadyCompletedToday) {
-                        CyberBadge(status = CyberStatus.SAFE, label = "Claimed")
+                        CyberBadge(status = CyberStatus.INFO, label = "Completed")
                     }
                 }
             }

@@ -20,13 +20,13 @@ private val DarkColorScheme = darkColorScheme(
     onSecondary = DarkBackground,
     onBackground = TextPrimary,
     onSurface = TextPrimary,
+    onSurfaceVariant = TextSecondary,
     error = DangerRed,
     outline = OutlineColor
 )
 
 @Composable
 fun CyberShieldTheme(
-    lightMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = DarkColorScheme
@@ -36,7 +36,10 @@ fun CyberShieldTheme(
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.background.toArgb()
             window.navigationBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
         }
     }
 

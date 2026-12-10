@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.theme.*
-import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(
@@ -25,8 +24,7 @@ fun SplashScreen(
 ) {
     val uiState by authViewModel.uiState.collectAsState()
 
-    LaunchedEffect(key1 = true) {
-        delay(1500L) // 1.5s splash animation
+    LaunchedEffect(uiState.isAuthenticated) {
         if (uiState.isAuthenticated) {
             onNavigateToHome()
         } else {
@@ -60,21 +58,6 @@ fun SplashScreen(
                     fontSize = 36.sp
                 ),
                 color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Secure Your Digital Perimeter",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            CircularProgressIndicator(
-                color = PrimaryBlue,
-                modifier = Modifier.size(36.dp)
             )
         }
     }

@@ -5,6 +5,7 @@ import com.example.cybershield.data.model.ScanHistoryRecord
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 class HistoryRepository {
@@ -33,7 +34,7 @@ class HistoryRepository {
         val db = firestore
         val uid = currentUserId
         if (db == null || uid == null) {
-            return Result.success(getSampleScans())
+            return Result.failure(IllegalStateException("Sign in to access your history."))
         }
 
         return try {
@@ -47,9 +48,11 @@ class HistoryRepository {
             val scans = snapshot.documents.mapNotNull { doc ->
                 doc.toObject(ScanHistoryRecord::class.java)?.copy(scanId = doc.id)
             }
-            Result.success(if (scans.isEmpty()) getSampleScans() else scans)
-        } catch (_: Exception) {
-            Result.success(getSampleScans())
+            Result.success(scans)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -57,7 +60,7 @@ class HistoryRepository {
         val db = firestore
         val uid = currentUserId
         if (db == null || uid == null) {
-            return Result.success(getSampleQuizResults())
+            return Result.failure(IllegalStateException("Sign in to access your history."))
         }
 
         return try {
@@ -71,9 +74,11 @@ class HistoryRepository {
             val results = snapshot.documents.mapNotNull { doc ->
                 doc.toObject(QuizResultRecord::class.java)?.copy(resultId = doc.id)
             }
-            Result.success(if (results.isEmpty()) getSampleQuizResults() else results)
-        } catch (_: Exception) {
-            Result.success(getSampleQuizResults())
+            Result.success(results)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -81,7 +86,7 @@ class HistoryRepository {
         val db = firestore
         val uid = currentUserId
         if (db == null || uid == null) {
-            return Result.success(true)
+            return Result.failure(IllegalStateException("Sign in to delete a scan."))
         }
 
         return try {
@@ -95,20 +100,5 @@ class HistoryRepository {
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
-
-    private fun getSampleScans(): List<ScanHistoryRecord> {
-        return listOf(
-            ScanHistoryRecord("1", "URL", "https://github.com", "Safe", System.currentTimeMillis() - 3600000),
-            ScanHistoryRecord("2", "URL", "http://fake-bank-login.xyz", "Phishing", System.currentTimeMillis() - 86400000),
-            ScanHistoryRecord("3", "URL", "https://developer.android.com", "Safe", System.currentTimeMillis() - 172800000)
-        )
-    }
-
-    private fun getSampleQuizResults(): List<QuizResultRecord> {
-        return listOf(
-            QuizResultRecord("q1", 90, 10, System.currentTimeMillis() - 4000000),
-            QuizResultRecord("q2", 80, 10, System.currentTimeMillis() - 90000000)
-        )
     }
 }

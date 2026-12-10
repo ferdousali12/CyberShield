@@ -39,14 +39,15 @@ fun LoginScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DarkBackground)
-            .padding(24.dp),
+            .imePadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
@@ -74,7 +75,7 @@ fun LoginScreen(
 
             CyberCard {
                 Text(
-                    text = "Sign in to your vault",
+                    text = "Sign in",
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
@@ -86,7 +87,8 @@ fun LoginScreen(
                     onValueChange = { email = it; authViewModel.clearError() },
                     label = "Email address",
                     leadingIcon = Icons.Default.Email,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    errorText = uiState.emailError
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -135,7 +137,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TextButton(onClick = onNavigateToRegister) {
+            TextButton(onClick = onNavigateToRegister, enabled = !uiState.isLoading) {
                 Text(
                     text = "Don't have an account? Register here",
                     color = PrimaryAccent,

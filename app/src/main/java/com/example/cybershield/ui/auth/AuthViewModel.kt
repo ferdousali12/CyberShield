@@ -1,5 +1,6 @@
 package com.example.cybershield.ui.auth
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cybershield.data.repository.AuthRepository
@@ -12,6 +13,7 @@ import kotlinx.coroutines.launch
 data class AuthUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val emailError: String? = null,
     val isAuthenticated: Boolean = false
 )
 
@@ -32,8 +34,9 @@ class AuthViewModel(
     }
 
     fun login(email: String, pass: String, onSuccess: () -> Unit) {
-        if (email.isBlank() || pass.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Email and password cannot be empty") }
+        if (!validateEmail(email)) return
+        if (pass.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Enter your password.") }
             return
         }
 
@@ -54,8 +57,9 @@ class AuthViewModel(
         }
     }
 
-    fun register(email: String, pass: String, confirmPass: String, onSuccess: () -> Unit) {
-        if (email.isBlank() || pass.isBlank() || confirmPass.isBlank()) {
+    fun register(name: String, email: String, pass: String, confirmPass: String, onSuccess: () -> Unit) {
+        if (!validateEmail(email)) return
+        if (name.isBlank() || pass.isBlank() || confirmPass.isBlank()) {
             _uiState.update { it.copy(errorMessage = "All fields are required") }
             return
         }
@@ -70,7 +74,7 @@ class AuthViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = authRepository.register(email.trim(), pass)
+            val result = authRepository.register(email.trim(), pass, name.trim())
             _uiState.update { it.copy(isLoading = false) }
 
             result.fold(
@@ -91,7 +95,13 @@ class AuthViewModel(
         onLogout()
     }
 
+    private fun validateEmail(email: String): Boolean {
+        if (Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) return true
+        _uiState.update { it.copy(errorMessage = null, emailError = "Enter a valid email address.") }
+        return false
+    }
+
     fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+        _uiState.update { it.copy(errorMessage = null, emailError = null) }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.cybershield.ui.auth
 
 import androidx.lifecycle.ViewModel
+import com.example.cybershield.data.model.QuizResultRecord
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
@@ -24,7 +25,7 @@ data class ProfileUiState(
     val memberSince: String = "January 2025",
     val totalScans: Int = 0,
     val threatsDetected: Int = 0,
-    val quizAverageScore: Int = 0,
+    val quizAverageScore: Int? = null,
     val securityScore: Int = 75,
     val rank: String = "Cyber Cadet",
     val securityLevelLabel: String = "Medium",
@@ -57,7 +58,7 @@ class ProfileViewModel : ViewModel() {
 
                 var scansCount = 0
                 var threatsCount = 0
-                var quizAvg = 0
+                var quizAvg: Int? = null
 
                 val uid = user?.uid
                 if (uid != null) {
@@ -76,17 +77,9 @@ class ProfileViewModel : ViewModel() {
                     // Fetch Quiz Results
                     try {
                         val quizSnapshot = db.collection("users").document(uid).collection("quizResults").get().await()
-                        if (!quizSnapshot.isEmpty) {
-                            var totalScore = 0
-                            var count = 0
-                            for (doc in quizSnapshot.documents) {
-                                val score = doc.getLong("percentage")?.toInt() ?: doc.getLong("score")?.toInt() ?: 0
-                                totalScore += score
-                                count++
-                            }
-                            if (count > 0) {
-                                quizAvg = totalScore / count
-                            }
+                        val scores = quizSnapshot.toObjects(QuizResultRecord::class.java)
+                        if (scores.isNotEmpty()) {
+                            quizAvg = scores.map { it.scorePercent }.average().toInt()
                         }
                     } catch (_: Exception) {}
                 }
@@ -94,7 +87,7 @@ class ProfileViewModel : ViewModel() {
                 // Calculate Security Score (0-100)
                 val scanPoints = if (scansCount > 0) 25 else 10
                 val threatBonus = if (threatsCount == 0) 25 else 15
-                val quizPoints = ((quizAvg / 100f) * 30).toInt().coerceAtMost(30)
+                val quizPoints = (((quizAvg ?: 0) / 100f) * 30).toInt().coerceAtMost(30)
                 val baseActivity = 20
 
                 val securityScore = (scanPoints + threatBonus + quizPoints + baseActivity).coerceIn(0, 100)

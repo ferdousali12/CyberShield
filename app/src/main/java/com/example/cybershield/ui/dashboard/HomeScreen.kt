@@ -301,7 +301,7 @@ fun HomeScreen(
                             ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
                         }
                         Box(modifier = Modifier.weight(1f)) {
-                            ShortcutCard(title = "Breach check", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                            ShortcutCard(title = "Breach example", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
                         }
                     }
                 }

@@ -38,8 +38,8 @@ fun ProtectionCenterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DarkBackground)
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         // Header: Protect
@@ -155,8 +155,8 @@ fun ProtectionCenterScreen(
             )
 
             ProtectToolCard(
-                title = "Breach check",
-                subtitle = "Check if your email or data appeared in known data breach registries",
+                title = "Email breach example",
+                subtitle = "See a simulated email breach report",
                 icon = Icons.Default.MarkEmailRead,
                 onClick = onNavigateToEmailBreach
             )
@@ -240,7 +240,6 @@ fun ProtectionCenterScreen(
         }
 
         // Bottom padding so list scrolls far enough above bottom navigation
-        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 

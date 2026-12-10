@@ -60,11 +60,14 @@ class QuizViewModel(
     }
 
     fun submitAnswer() {
+        val state = _uiState.value
+        if (state.isQuizFinished || state.currentIndex !in state.selectedAnswers) return
         _uiState.update { it.copy(isAnswerSubmitted = true) }
     }
 
     fun nextQuestion() {
         val state = _uiState.value
+        if (state.isQuizFinished || !state.isAnswerSubmitted) return
         val nextIndex = state.currentIndex + 1
         if (nextIndex < state.questions.size) {
             _uiState.update {
@@ -75,19 +78,13 @@ class QuizViewModel(
             }
         } else {
             var correct = 0
-            val selectedAnswersMap = mutableMapOf<String, Int>()
-            val correctAnswersMap = mutableMapOf<String, Int>()
             val questionIds = mutableListOf<Int>()
 
             state.questions.forEachIndexed { index, question ->
                 questionIds.add(question.id)
-                correctAnswersMap[question.id.toString()] = question.correctAnswerIndex
                 val selected = state.selectedAnswers[index]
-                if (selected != null) {
-                    selectedAnswersMap[question.id.toString()] = selected
-                    if (selected == question.correctAnswerIndex) {
-                        correct++
-                    }
+                if (selected == question.correctAnswerIndex) {
+                    correct++
                 }
             }
 
