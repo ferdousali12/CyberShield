@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +32,7 @@ data class DailyChallengeUiState(
     val isSubmitted: Boolean = false,
     val isCorrect: Boolean = false,
     val alreadyCompletedToday: Boolean = false,
-    val streakCount: Int = 5,
+    val streakCount: Int = 0,
     val pointsEarned: Int = 0
 )
 
@@ -114,30 +115,35 @@ class DailyChallengeViewModel : ViewModel() {
     fun loadTodayChallenge() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val todayStr = dateFormat.format(Date())
+            val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+            val yesterdayStr = dateFormat.format(yesterday.time)
+            val dayHash = kotlin.math.abs(todayStr.hashCode().toLong())
+            val todayQuestion = questionBank[(dayHash % questionBank.size).toInt()]
             try {
-                val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                val todayStr = dateFormat.format(Date())
-
                 val uid = FirebaseAuth.getInstance().currentUser?.uid
                 var completedToday = false
-                var streak = 5
+                var wasCorrect = false
+                var selectedAnswer: Int? = null
+                var streak = 0
 
                 if (uid != null) {
                     val db = FirebaseFirestore.getInstance()
                     val doc = db.collection("users").document(uid).collection("dailyChallenges").document(todayStr).get().await()
                     if (doc.exists()) {
                         completedToday = doc.getBoolean("completed") ?: false
+                        wasCorrect = doc.getBoolean("correct") == true
+                        selectedAnswer = doc.getLong("selectedOption")?.toInt()
+                            ?: todayQuestion.correctIndex.takeIf { wasCorrect }
                     }
 
                     val streakDoc = db.collection("users").document(uid).collection("streaks").document("current").get().await()
-                    if (streakDoc.exists()) {
-                        streak = streakDoc.getLong("currentStreak")?.toInt() ?: 5
+                    val lastCompletedDate = streakDoc.getString("lastCompletedDate")
+                    if (lastCompletedDate == todayStr || lastCompletedDate == yesterdayStr) {
+                        streak = streakDoc.getLong("currentStreak")?.toInt() ?: 0
                     }
                 }
-
-                // Select question based on date hash
-                val qIndex = Math.abs(todayStr.hashCode()) % questionBank.size
-                val todayQuestion = questionBank[qIndex]
 
                 _uiState.update {
                     it.copy(
@@ -146,19 +152,20 @@ class DailyChallengeViewModel : ViewModel() {
                         question = todayQuestion,
                         alreadyCompletedToday = completedToday,
                         isSubmitted = completedToday,
-                        selectedOption = if (completedToday) todayQuestion.correctIndex else null,
-                        isCorrect = completedToday,
+                        selectedOption = selectedAnswer,
+                        isCorrect = wasCorrect,
                         streakCount = streak
                     )
                 }
-            } catch (e: Exception) {
-                val fallbackDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        currentDate = fallbackDate,
-                        question = questionBank[0],
-                        streakCount = 5
+                        currentDate = todayStr,
+                        question = todayQuestion,
+                        streakCount = 0
                     )
                 }
             }
@@ -176,7 +183,7 @@ class DailyChallengeViewModel : ViewModel() {
         if (state.selectedOption == null || state.isSubmitted || state.alreadyCompletedToday) return
 
         val correct = state.selectedOption == state.question?.correctIndex
-        val newStreak = if (correct) state.streakCount + 1 else state.streakCount
+        val newStreak = if (correct) state.streakCount + 1 else 0
 
         _uiState.update {
             it.copy(
@@ -196,16 +203,20 @@ class DailyChallengeViewModel : ViewModel() {
                     val data = hashMapOf(
                         "completed" to true,
                         "correct" to correct,
+                        "selectedOption" to state.selectedOption,
                         "date" to state.currentDate,
                         "timestamp" to System.currentTimeMillis()
                     )
-                    db.collection("users").document(uid).collection("dailyChallenges").document(state.currentDate).set(data).await()
 
                     val streakData = hashMapOf(
                         "currentStreak" to newStreak,
                         "lastCompletedDate" to state.currentDate
                     )
-                    db.collection("users").document(uid).collection("streaks").document("current").set(streakData).await()
+                    val user = db.collection("users").document(uid)
+                    db.batch().apply {
+                        set(user.collection("dailyChallenges").document(state.currentDate), data)
+                        set(user.collection("streaks").document("current"), streakData)
+                    }.commit().await()
                 }
             } catch (_: Exception) {}
         }

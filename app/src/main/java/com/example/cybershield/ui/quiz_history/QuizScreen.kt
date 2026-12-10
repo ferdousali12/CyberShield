@@ -27,6 +27,7 @@ import com.example.cybershield.core.theme.*
 
 @Composable
 fun QuizScreen(
+    onBackClick: () -> Unit,
     onNavigateToHistory: () -> Unit = {},
     viewModel: QuizViewModel = viewModel()
 ) {
@@ -39,7 +40,8 @@ fun QuizScreen(
             totalQuestions = uiState.questions.size,
             percentageScore = uiState.percentageScore,
             onRestart = { viewModel.startQuiz() },
-            onViewHistory = onNavigateToHistory
+            onViewHistory = onNavigateToHistory,
+            onBackClick = onBackClick
         )
     } else if (uiState.questions.isNotEmpty()) {
         val currentQuestion = uiState.questions[uiState.currentIndex]
@@ -52,7 +54,7 @@ fun QuizScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            CyberTopBar(title = "Cybersecurity Challenge Quiz")
+            CyberTopBar(title = "Cybersecurity quiz", onBackClick = onBackClick)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -207,7 +209,8 @@ fun QuizResultScreen(
     totalQuestions: Int,
     percentageScore: Int,
     onRestart: () -> Unit,
-    onViewHistory: () -> Unit
+    onViewHistory: () -> Unit,
+    onBackClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -217,7 +220,7 @@ fun QuizResultScreen(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CyberTopBar(title = "Quiz Results")
+        CyberTopBar(title = "Quiz Results", onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(24.dp))
 

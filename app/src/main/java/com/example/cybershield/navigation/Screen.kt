@@ -1,5 +1,6 @@
 package com.example.cybershield.navigation
 
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
@@ -20,10 +21,10 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
 
     // Secondary Feature & Tool Routes
     object Phishing : Screen("phishing?url={url}", "URL Scanner", Icons.Default.Language) {
-        fun createRoute(url: String = "") = "phishing?url=$url"
+        fun createRoute(url: String = "") = "phishing?url=${Uri.encode(url)}"
     }
     object MessageScam : Screen("message_scam?message={message}", "Message Scam Detector", Icons.AutoMirrored.Filled.Chat) {
-        fun createRoute(message: String = "") = "message_scam?message=$message"
+        fun createRoute(message: String = "") = "message_scam?message=${Uri.encode(message)}"
     }
     object QrScanner : Screen("qr_scanner", "QR Scanner", Icons.Default.QrCodeScanner)
     object Password : Screen("password", "Password Checker", Icons.Default.Lock)

@@ -190,7 +190,7 @@ fun ScanHistoryScreen(
                         items(uiState.quizResults, key = { it.resultId }) { quiz ->
                             val dateStr = formatTimestamp(quiz.completedAt)
 
-                            CyberCard(borderColor = if (quiz.score >= 70) SuccessGreen else WarningOrange) {
+                            CyberCard(borderColor = if (quiz.scorePercent >= 70) SuccessGreen else WarningOrange) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -212,8 +212,8 @@ fun ScanHistoryScreen(
                                         )
                                     }
                                     CyberBadge(
-                                        status = if (quiz.score >= 70) CyberStatus.SAFE else CyberStatus.WARNING,
-                                        label = "${quiz.score}% Score"
+                                        status = if (quiz.scorePercent >= 70) CyberStatus.SAFE else CyberStatus.WARNING,
+                                        label = "${quiz.scorePercent}% Score"
                                     )
                                 }
                             }

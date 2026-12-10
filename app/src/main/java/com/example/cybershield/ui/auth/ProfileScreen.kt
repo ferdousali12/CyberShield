@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 fun ProfileScreen(
     authViewModel: AuthViewModel,
     onLogout: () -> Unit,
+    onOpenHistory: () -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -79,8 +80,8 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .background(DarkBackground)
                 .padding(innerPadding)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // Header: Your space + Settings gear
@@ -112,22 +113,6 @@ fun ProfileScreen(
                         fontSize = 22.sp
                     )
                 }
-                IconButton(
-                    onClick = {
-                        scope.launch { snackbarHostState.showSnackbar("Settings") }
-                    },
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(DarkCardSurface)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
             }
 
             // User Info Card
@@ -144,7 +129,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "F",
+                            text = uiState.displayName.take(1).uppercase(),
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                             color = OnAccent,
                             fontSize = 28.sp
@@ -152,29 +137,13 @@ fun ProfileScreen(
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "Ferdous Ali",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DarkCardSurfaceVariant)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "Demo account",
-                                color = TextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = uiState.displayName,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = uiState.email,
                             style = MaterialTheme.typography.bodyMedium,
@@ -188,16 +157,15 @@ fun ProfileScreen(
                 HorizontalDivider(color = OutlineColor)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Stats Row: 12 Checks, 4 Lessons, 180 XP
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     StatItem(value = "${uiState.totalScans}", label = "Checks")
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
-                    StatItem(value = "4", label = "Lessons")
+                    StatItem(value = uiState.threatsDetected.toString(), label = "Threats")
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
-                    StatItem(value = "180", label = "XP")
+                    StatItem(value = uiState.quizAverageScore?.let { "$it%" } ?: "—", label = "Quiz avg.")
                 }
             }
 
@@ -209,7 +177,7 @@ fun ProfileScreen(
                     color = TextPrimary
                 )
 
-                ProfileRowItem(title = "Appearance", trailingText = "Dark", icon = Icons.Default.DarkMode, onClick = {})
+                ProfileRowItem(title = "Appearance", trailingText = "Dark", icon = Icons.Default.DarkMode)
                 ProfileSwitchRow(title = "Daily reminders", checked = dailyTipsEnabled, icon = Icons.Default.Notifications) { checked ->
                     if (checked) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -225,23 +193,8 @@ fun ProfileScreen(
                         themeViewModel.setDailyTipsEnabled(false, context)
                     }
                 }
-                ProfileRowItem(title = "Privacy & data", trailingText = null, icon = Icons.Default.Security, onClick = {})
-                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = {})
+                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = onOpenHistory)
             }
-
-            // Section: Support
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Support",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimary
-                )
-
-                ProfileRowItem(title = "Help & feedback", trailingText = null, icon = Icons.Default.HelpOutline, onClick = {})
-                ProfileRowItem(title = "About CyberShield", trailingText = null, icon = Icons.Default.Info, onClick = {})
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             // Sign out button
             OutlinedButton(
@@ -327,8 +280,8 @@ fun StatItem(value: String, label: String) {
 }
 
 @Composable
-fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVector, onClick: () -> Unit) {
-    CyberCard(modifier = Modifier.clickable { onClick() }) {
+private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVector, onClick: (() -> Unit)? = null) {
+    CyberCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -344,7 +297,9 @@ fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVector, onCl
                     Text(text = trailingText, color = TextSecondary, fontSize = 13.sp)
                     Spacer(modifier = Modifier.width(4.dp))
                 }
-                Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                if (onClick != null) {
+                    Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                }
             }
         }
     }

@@ -1,13 +1,14 @@
 package com.example.cybershield.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -56,7 +57,7 @@ fun CyberShieldNavGraph(
                             onClick = {
                                 if (currentRoute != screen.route) {
                                     navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
+                                        popUpTo(Screen.Home.route) {
                                             saveState = true
                                         }
                                         launchSingleTop = true
@@ -89,10 +90,14 @@ fun CyberShieldNavGraph(
             }
         }
     ) { innerPadding ->
+        val hasCompletedOnboarding = onboardingCompleted ?: return@Scaffold
+        val initialRoute = remember {
+            if (hasCompletedOnboarding) Screen.Splash.route else Screen.Onboarding.route
+        }
         NavHost(
             navController = navController,
-            startDestination = if (onboardingCompleted) Screen.Splash.route else Screen.Onboarding.route,
-            modifier = Modifier.padding(innerPadding)
+            startDestination = initialRoute,
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
             // Onboarding Route
             composable(Screen.Onboarding.route) {
@@ -132,6 +137,7 @@ fun CyberShieldNavGraph(
                         }
                     },
                     onNavigateToRegister = {
+                        authViewModel.clearError()
                         navController.navigate(Screen.Register.route)
                     }
                 )
@@ -142,10 +148,11 @@ fun CyberShieldNavGraph(
                     authViewModel = authViewModel,
                     onRegisterSuccess = {
                         navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Register.route) { inclusive = true }
+                            popUpTo(Screen.Login.route) { inclusive = true }
                         }
                     },
                     onNavigateToLogin = {
+                        authViewModel.clearError()
                         navController.popBackStack()
                     }
                 )
@@ -154,6 +161,7 @@ fun CyberShieldNavGraph(
             composable(Screen.Profile.route) {
                 ProfileScreen(
                     authViewModel = authViewModel,
+                    onOpenHistory = { navController.navigate(Screen.History.route) },
                     onLogout = {
                         navController.navigate(Screen.Login.route) {
                             popUpTo(0) { inclusive = true }
@@ -256,6 +264,7 @@ fun CyberShieldNavGraph(
 
             composable(Screen.Quiz.route) {
                 QuizScreen(
+                    onBackClick = { navController.popBackStack() },
                     onNavigateToHistory = { navController.navigate(Screen.History.route) }
                 )
             }

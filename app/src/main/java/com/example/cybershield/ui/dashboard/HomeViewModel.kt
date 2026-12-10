@@ -24,7 +24,6 @@ data class HomeUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val userName: String = "Cyber Cadet",
-    val securityScore: Int = 85,
     val attentionItems: List<AttentionCardItem> = emptyList(),
     val recentScans: List<ScanHistoryRecord> = emptyList(),
     val smartPasteText: String = "",
@@ -51,7 +50,6 @@ class HomeViewModel : ViewModel() {
 
                 var scans = emptyList<ScanHistoryRecord>()
                 var hasQuizRecently = false
-                var hasBreachChecked = false
 
                 if (uid != null) {
                     val db = FirebaseFirestore.getInstance()
@@ -73,19 +71,6 @@ class HomeViewModel : ViewModel() {
                         hasQuizRecently = !quizSnap.isEmpty
                     } catch (_: Exception) {}
 
-                    // Breach checks
-                    try {
-                        val breachSnap = db.collection("users").document(uid).collection("breachScans")
-                            .get().await()
-                        hasBreachChecked = !breachSnap.isEmpty
-                    } catch (_: Exception) {}
-                }
-
-                // Security score calculation
-                var score = 85
-                if (scans.isNotEmpty()) {
-                    val safeCount = scans.count { it.result.equals("Safe", ignoreCase = true) }
-                    score = (70 + ((safeCount.toFloat() / scans.size.toFloat()) * 25)).toInt().coerceIn(40, 100)
                 }
 
                 // Check needs attention items
@@ -97,10 +82,6 @@ class HomeViewModel : ViewModel() {
                     attentionList.add(AttentionCardItem("1", "Check a link you received recently", "No URL scans recorded in the last 7 days", "phishing"))
                 }
 
-                if (!hasBreachChecked) {
-                    attentionList.add(AttentionCardItem("2", "Check if your email was leaked", "Run an email breach check to verify data security", "email_breach"))
-                }
-
                 if (!hasQuizRecently) {
                     attentionList.add(AttentionCardItem("3", "Take this week's quiz", "Test your cybersecurity knowledge and earn points", "quiz"))
                 }
@@ -109,7 +90,6 @@ class HomeViewModel : ViewModel() {
                     it.copy(
                         isLoading = false,
                         userName = if (name.isBlank()) "Cyber Cadet" else name,
-                        securityScore = score,
                         attentionItems = attentionList,
                         recentScans = scans.take(3)
                     )

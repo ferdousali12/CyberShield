@@ -2,6 +2,7 @@ package com.example.cybershield.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cybershield.data.repository.HistoryRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,13 +45,15 @@ enum class ItemStatus(val label: String) {
 data class SecurityScoreUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val overallScore: Int = 75,
-    val category: ScoreCategory = ScoreCategory.GOOD,
+    val overallScore: Int = 0,
+    val category: ScoreCategory = ScoreCategory.NEEDS_IMPROVEMENT,
     val categories: List<ScoreCategoryItem> = emptyList(),
     val suggestions: List<String> = emptyList()
 )
 
-class SecurityScoreViewModel : ViewModel() {
+class SecurityScoreViewModel(
+    private val historyRepository: HistoryRepository = HistoryRepository()
+) : ViewModel() {
     private val _uiState = MutableStateFlow(SecurityScoreUiState())
     val uiState: StateFlow<SecurityScoreUiState> = _uiState.asStateFlow()
 
@@ -63,24 +66,25 @@ class SecurityScoreViewModel : ViewModel() {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val uid = FirebaseAuth.getInstance().currentUser?.uid
-                var awarenessCount = 2
-                var quizScore = 80
-                var dailyChallenges = 1
-                var passwordChecks = 2
-                var recommendationsReviewed = true
+                var awarenessCount = 0
+                var bestQuizScore: Int? = null
+                var dailyChallenges = 0
+                var passwordChecks = 0
+                var recommendationsReviewed = false
 
                 if (uid != null) {
                     val db = FirebaseFirestore.getInstance()
                     val doc = db.collection("users").document(uid).collection("securityScore").document("profile").get().await()
-                    if (doc.exists()) {
-                        awarenessCount = doc.getLong("awarenessCompletedCount")?.toInt() ?: 2
-                        quizScore = doc.getLong("quizBestScore")?.toInt() ?: 80
-                        dailyChallenges = doc.getLong("dailyChallengesCompleted")?.toInt() ?: 1
-                        passwordChecks = doc.getLong("passwordsCheckedCount")?.toInt() ?: 2
-                        recommendationsReviewed = doc.getBoolean("recommendationsReviewed") ?: true
-                    }
+                    awarenessCount = doc.getLong("awarenessCompletedCount")?.toInt() ?: 0
+                    passwordChecks = doc.getLong("passwordsCheckedCount")?.toInt() ?: 0
+                    recommendationsReviewed = doc.getBoolean("recommendationsReviewed") ?: false
+                    bestQuizScore = historyRepository.getQuizResults().getOrThrow().maxOfOrNull { it.scorePercent }
+                    val completedChallenges = db.collection("users").document(uid).collection("dailyChallenges")
+                        .whereEqualTo("completed", true).get().await()
+                    dailyChallenges = completedChallenges.size()
                 }
 
+                val quizScore = bestQuizScore ?: 0
                 val awarenessPoints = (awarenessCount * 5).coerceAtMost(20)
                 val quizPoints = ((quizScore / 100f) * 25).toInt().coerceAtMost(25)
                 val challengePoints = (dailyChallenges * 10).coerceAtMost(20)
@@ -102,8 +106,13 @@ class SecurityScoreViewModel : ViewModel() {
                         title = "Cybersecurity Quiz Performance",
                         weight = 25,
                         earnedPoints = quizPoints,
-                        status = if (quizScore >= 80) ItemStatus.VERIFIED else if (quizScore > 0) ItemStatus.INCOMPLETE else ItemStatus.UNKNOWN,
-                        description = "Best quiz score: $quizScore%. Target is 80%+."
+                        status = when {
+                            bestQuizScore == null -> ItemStatus.UNKNOWN
+                            quizScore >= 80 -> ItemStatus.VERIFIED
+                            else -> ItemStatus.INCOMPLETE
+                        },
+                        description = bestQuizScore?.let { "Best quiz score: $it%. Target: 80%." }
+                            ?: "No quiz attempts recorded."
                     ),
                     ScoreCategoryItem(
                         title = "Daily Challenge Participation",

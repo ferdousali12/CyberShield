@@ -24,29 +24,18 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStore = application.dataStore
 
     companion object {
-        val LIGHT_MODE_KEY = booleanPreferencesKey("light_mode")
         val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         val DAILY_TIPS_KEY = booleanPreferencesKey("daily_tips_enabled")
     }
 
-    val lightMode: StateFlow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[LIGHT_MODE_KEY] ?: false
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false
-        )
-
-    val onboardingCompleted: StateFlow<Boolean> = dataStore.data
+    val onboardingCompleted: StateFlow<Boolean?> = dataStore.data
         .map { preferences ->
             preferences[ONBOARDING_COMPLETED_KEY] ?: false
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false
+            initialValue = null
         )
 
     val dailyTipsEnabled: StateFlow<Boolean> = dataStore.data
@@ -58,14 +47,6 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false
         )
-
-    fun setLightMode(enabled: Boolean) {
-        viewModelScope.launch {
-            dataStore.edit { preferences ->
-                preferences[LIGHT_MODE_KEY] = enabled
-            }
-        }
-    }
 
     fun setOnboardingCompleted(completed: Boolean) {
         viewModelScope.launch {

@@ -62,14 +62,14 @@ fun CyberButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .heightIn(min = 52.dp),
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = OnAccent,
             disabledContainerColor = DarkCardSurfaceVariant,
-            disabledContentColor = TextMuted
+            disabledContentColor = TextSecondary
         )
     ) {
         Row(
@@ -142,12 +142,15 @@ fun CyberTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    errorText: String? = null
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = TextSecondary) },
+        label = { Text(label) },
+        isError = errorText != null,
+        supportingText = errorText?.let { message -> { Text(message) } },
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         singleLine = singleLine,

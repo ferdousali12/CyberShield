@@ -28,7 +28,7 @@ val SuccessGreenBg = Color(0xFF0F261E)
 val WarningOrange = Color(0xFFE8B76A)
 val WarningOrangeBg = Color(0xFF2E2415)
 
-val DangerRed = Color(0xFFEF4444)
+val DangerRed = Color(0xFFFF7373)
 val DangerRedBg = Color(0xFF2D1515)
 
 val CyberGlow = Color(0x33B5F4C5)
