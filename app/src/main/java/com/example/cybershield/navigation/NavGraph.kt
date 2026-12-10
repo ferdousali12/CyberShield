@@ -204,6 +204,7 @@ fun CyberShieldNavGraph(
             // Bottom Nav: Learn (Awareness Hub)
             composable(Screen.Learn.route) {
                 AwarenessListScreen(
+                    onQuizClick = { navController.navigate(Screen.Quiz.route) },
                     onArticleClick = { articleId ->
                         navController.navigate(Screen.AwarenessDetail.createRoute(articleId))
                     }
