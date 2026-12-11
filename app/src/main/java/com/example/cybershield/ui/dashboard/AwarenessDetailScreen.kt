@@ -38,7 +38,7 @@ fun AwarenessDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -98,7 +98,7 @@ fun AwarenessDetailScreen(
 
                 // Practical Example Card Box
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                    colors = CardDefaults.cardColors(containerColor = CardSurfaceVariant),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {

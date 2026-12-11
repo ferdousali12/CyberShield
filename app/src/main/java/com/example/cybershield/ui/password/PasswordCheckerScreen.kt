@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cybershield.core.components.CyberTopBar
-import com.example.cybershield.core.theme.DarkBackground
+import com.example.cybershield.core.theme.AppBackground
 
 @Composable
 fun PasswordCheckerScreen(
@@ -22,7 +22,7 @@ fun PasswordCheckerScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {

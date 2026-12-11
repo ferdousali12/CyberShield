@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,186 +27,131 @@ import com.example.cybershield.core.components.*
 import com.example.cybershield.core.theme.*
 import com.example.cybershield.data.model.AwarenessArticle
 
+private enum class LessonFilter(val label: String, val category: String?) {
+    FOR_YOU("For you", null),
+    PRIVACY("Privacy", "Data Protection"),
+    PASSWORDS("Passwords", "Identity")
+}
+
 @Composable
 fun AwarenessListScreen(
     onArticleClick: (String) -> Unit,
+    onQuizClick: () -> Unit,
+    lastOpenedLessonId: String?,
     viewModel: AwarenessViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var selectedFilter by remember { mutableStateOf("For you") }
+    var selectedFilter by rememberSaveable { mutableStateOf(LessonFilter.FOR_YOU) }
+    val lastOpenedLesson = uiState.articles.find { it.id == lastOpenedLessonId }
+    val featuredLesson = lastOpenedLesson
+        ?: uiState.articles.find { it.category == "Threats" }
+        ?: uiState.articles.firstOrNull()
+    val visibleLessons = selectedFilter.category?.let { category ->
+        uiState.articles.filter { it.category == category }
+    } ?: uiState.articles
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+            .background(AppBackground),
+        contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Header: Learn
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(DarkCardSurface),
-                contentAlignment = Alignment.Center
+        item(key = "heading") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
                     contentDescription = null,
                     tint = PrimaryAccent,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
                 Text(
                     text = "Learn",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimary,
-                    fontSize = 22.sp
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
                 )
-                Text(
-                    text = "Build safer habits. Small lessons. Everyday confidence.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
-                    fontSize = 13.sp
-                )
+                OutlinedButton(onClick = onQuizClick) {
+                    Text("Take the quiz")
+                }
             }
         }
 
-        // Hero Card: Continue Learning (Mint card #B5F4C5 with black text #101816)
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .clickable {
-                    val first = uiState.articles.firstOrNull()
-                    if (first != null) onArticleClick(first.id)
-                },
-            colors = CardDefaults.cardColors(containerColor = PrimaryAccent),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Column(
+        if (featuredLesson != null && selectedFilter == LessonFilter.FOR_YOU) {
+            item(key = "featured") {
+                val scheme = MaterialTheme.colorScheme
+                Card(
+                    onClick = { onArticleClick(featuredLesson.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = scheme.primaryContainer,
+                        contentColor = scheme.onPrimaryContainer
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (lastOpenedLesson == null) "Featured lesson" else "Continue learning",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(
+                                text = featuredLesson.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(featuredLesson.readTime, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "filters") {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(OnAccent.copy(alpha = 0.1f))
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
-                ) {
-                    Text(
-                        text = "Continue learning",
-                        color = OnAccent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = "Spot a phishing message",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp),
-                    color = OnAccent
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "4 min • Lesson 2 of 5",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnAccent.copy(alpha = 0.8f),
-                    fontSize = 13.sp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                LinearProgressIndicator(
-                    progress = { 0.40f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = OnAccent,
-                    trackColor = OnAccent.copy(alpha = 0.2f)
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Button(
-                    onClick = {
-                        val first = uiState.articles.firstOrNull()
-                        if (first != null) onArticleClick(first.id)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = OnAccent, contentColor = PrimaryAccent)
-                ) {
-                    Text(
-                        text = "Continue lesson",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                LessonFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = selectedFilter == filter,
+                        onClick = { selectedFilter = filter },
+                        label = { Text(filter.label) }
                     )
                 }
             }
         }
 
-        // Filter Chips Row
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            val filters = listOf("For you", "Privacy", "Passwords")
-            filters.forEach { filter ->
-                val isSelected = selectedFilter == filter
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { selectedFilter = filter },
-                    label = { Text(filter, fontWeight = FontWeight.Bold) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = DarkCardSurface,
-                        labelColor = if (isSelected) OnAccent else TextSecondary,
-                        selectedContainerColor = PrimaryAccent,
-                        selectedLabelColor = OnAccent
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = isSelected,
-                        borderColor = OutlineColor,
-                        selectedBorderColor = PrimaryAccent
-                    )
-                )
-            }
+        item(key = "lesson-list-heading") {
+            Text(
+                text = "Quick lessons",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
         }
 
-        // Quick lessons section header
-        Text(
-            text = "Quick lessons",
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = TextPrimary
-        )
-
-        // Articles list
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            items(uiState.articles) { article ->
-                AwarenessCard(
-                    article = article,
-                    onClick = { onArticleClick(article.id) }
-                )
-            }
+        items(visibleLessons, key = { it.id }) { article ->
+            AwarenessCard(
+                article = article,
+                onClick = { onArticleClick(article.id) }
+            )
         }
     }
 }
@@ -244,7 +190,7 @@ fun AwarenessCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkCardSurfaceVariant),
+                        .background(CardSurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

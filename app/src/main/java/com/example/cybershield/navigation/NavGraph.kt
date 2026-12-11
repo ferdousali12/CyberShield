@@ -31,11 +31,12 @@ import com.example.cybershield.ui.quiz_history.*
 
 @Composable
 fun CyberShieldNavGraph(
+    themeViewModel: ThemeViewModel,
     navController: NavHostController = rememberNavController()
 ) {
     val authViewModel: AuthViewModel = viewModel()
-    val themeViewModel: ThemeViewModel = viewModel()
     val onboardingCompleted by themeViewModel.onboardingCompleted.collectAsState()
+    val lastOpenedLessonId by themeViewModel.lastOpenedLessonId.collectAsState()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -161,6 +162,7 @@ fun CyberShieldNavGraph(
             composable(Screen.Profile.route) {
                 ProfileScreen(
                     authViewModel = authViewModel,
+                    themeViewModel = themeViewModel,
                     onOpenHistory = { navController.navigate(Screen.History.route) },
                     onLogout = {
                         navController.navigate(Screen.Login.route) {
@@ -204,7 +206,10 @@ fun CyberShieldNavGraph(
             // Bottom Nav: Learn (Awareness Hub)
             composable(Screen.Learn.route) {
                 AwarenessListScreen(
+                    onQuizClick = { navController.navigate(Screen.Quiz.route) },
+                    lastOpenedLessonId = lastOpenedLessonId,
                     onArticleClick = { articleId ->
+                        themeViewModel.rememberLesson(articleId)
                         navController.navigate(Screen.AwarenessDetail.createRoute(articleId))
                     }
                 )

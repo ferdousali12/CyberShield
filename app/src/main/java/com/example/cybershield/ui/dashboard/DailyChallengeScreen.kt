@@ -32,7 +32,7 @@ fun DailyChallengeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -109,7 +109,7 @@ fun DailyChallengeScreen(
                                     viewModel.selectOption(index)
                                 },
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) DarkCardSurfaceVariant else DarkCardSurface
+                                containerColor = if (isSelected) CardSurfaceVariant else CardSurface
                             ),
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, borderColor)

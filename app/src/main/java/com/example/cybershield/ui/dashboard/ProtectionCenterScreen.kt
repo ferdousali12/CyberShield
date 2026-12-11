@@ -37,7 +37,7 @@ fun ProtectionCenterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -51,7 +51,7 @@ fun ProtectionCenterScreen(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(DarkCardSurface),
+                    .background(CardSurface),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -119,7 +119,7 @@ fun ProtectionCenterScreen(
                     modifier = Modifier
                         .size(76.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(DarkCardSurfaceVariant),
+                        .background(CardSurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -259,7 +259,7 @@ fun ProtectToolCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(DarkCardSurfaceVariant),
+                    .background(CardSurfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

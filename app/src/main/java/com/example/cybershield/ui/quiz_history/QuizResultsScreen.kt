@@ -36,7 +36,7 @@ fun QuizResultsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -48,7 +48,7 @@ fun QuizResultsScreen(
         Box(
             modifier = Modifier
                 .size(110.dp)
-                .background(DarkCardSurfaceVariant, CircleShape),
+                .background(CardSurfaceVariant, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(imageVector = Icons.Default.EmojiEvents, contentDescription = null, tint = PrimaryBlue, modifier = Modifier.size(56.dp))

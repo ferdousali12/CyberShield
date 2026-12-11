@@ -50,7 +50,7 @@ fun QuizScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(AppBackground)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
@@ -86,7 +86,7 @@ fun QuizScreen(
                         .fillMaxWidth()
                         .height(8.dp),
                     color = PrimaryBlue,
-                    trackColor = DarkCardSurfaceVariant
+                    trackColor = CardSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -115,8 +115,8 @@ fun QuizScreen(
                     val containerColor = when {
                         isSubmitted && isCorrect -> SuccessGreenBg.copy(alpha = 0.3f)
                         isSubmitted && isSelected && !isCorrect -> DangerRedBg.copy(alpha = 0.3f)
-                        isSelected -> DarkCardSurfaceVariant
-                        else -> DarkCardSurface
+                        isSelected -> CardSurfaceVariant
+                        else -> CardSurface
                     }
 
                     OutlinedButton(
@@ -153,7 +153,7 @@ fun QuizScreen(
                 if (uiState.isAnswerSubmitted) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                        colors = CardDefaults.cardColors(containerColor = CardSurfaceVariant),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
@@ -215,7 +215,7 @@ fun QuizResultScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
