@@ -25,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -78,311 +79,298 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
     var manualInputMode by remember { mutableStateOf(false) }
     var manualUrlInput by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkBackground)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        CyberTopBar(title = "QR Code Safety Inspector", onBackClick = onBackClick)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (!hasCameraPermission || manualInputMode) {
-            CyberCard(borderColor = WarningOrange) {
-                Text(
-                    text = "Camera Permission Required or Manual Mode",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Grant camera permission for live scanning, or paste QR destination text/URL manually below.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                CyberTextField(
-                    value = manualUrlInput,
-                    onValueChange = { manualUrlInput = it },
-                    label = "Paste QR code text or URL",
-                    leadingIcon = Icons.Default.QrCodeScanner
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                CyberButton(
-                    text = "ANALYZE QR CONTENT",
-                    onClick = {
-                        if (manualUrlInput.isNotBlank()) {
-                            scannedPayload = manualUrlInput
-                            analyzePayload(manualUrlInput, phishingRepository, scope) { res, analyzing ->
-                                scanResultModel = res
-                                isAnalyzing = analyzing
-                            }
-                        }
-                    }
-                )
-
-                if (!hasCameraPermission) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    CyberOutlinedButton(
-                        text = "REQUEST CAMERA PERMISSION",
-                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }
-                    )
-                } else {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    TextButton(onClick = { manualInputMode = false }) {
-                        Text(text = "Switch back to Live Camera Scanner", color = PrimaryBlue)
-                    }
-                }
-            }
-        } else {
-            // Live Camera Preview Card with ML Kit
-            CyberCard(borderColor = PrimaryBlue) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+    Scaffold(
+        containerColor = AppBackground,
+        topBar = { CyberTopBar(title = "QR scanner", onBackClick = onBackClick) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
+        ) {
+            if (!hasCameraPermission || manualInputMode) {
+                CyberCard(borderColor = WarningOrange) {
                     Text(
-                        text = "Live Viewfinder",
+                        text = "Enter QR content",
                         style = MaterialTheme.typography.titleMedium,
                         color = TextPrimary
                     )
-                    Row {
-                        IconButton(onClick = {
-                            flashOn = !flashOn
-                            cameraControlRef?.enableTorch(flashOn)
-                        }) {
-                            Icon(
-                                imageVector = if (flashOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
-                                contentDescription = "Flashlight",
-                                tint = if (flashOn) WarningOrange else TextSecondary
-                            )
-                        }
-                        IconButton(onClick = { manualInputMode = true }) {
-                            Icon(imageVector = Icons.Default.Keyboard, contentDescription = "Manual Input", tint = PrimaryBlue)
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp)
-                        .background(DarkCardSurfaceVariant, RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AndroidView(
-                        factory = { ctx ->
-                            val previewView = PreviewView(ctx)
-                            val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
-                            cameraProviderFuture.addListener({
-                                val cameraProvider = cameraProviderFuture.get()
-                                val preview = Preview.Builder().build().also {
-                                    it.setSurfaceProvider(previewView.surfaceProvider)
-                                }
-
-                                val imageAnalyzer = ImageAnalysis.Builder()
-                                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                                    .build()
-                                    .also { analysis ->
-                                        analysis.setAnalyzer(Executors.newSingleThreadExecutor()) { imageProxy ->
-                                            processImageProxy(
-                                                imageProxy,
-                                                onQrDetected = { rawValue ->
-                                                    if (scannedPayload == null) {
-                                                        scannedPayload = rawValue
-                                                        analyzePayload(rawValue, phishingRepository, scope) { res, analyzing ->
-                                                            scanResultModel = res
-                                                            isAnalyzing = analyzing
-                                                        }
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    }
-
-                                try {
-                                    cameraProvider.unbindAll()
-                                    val camera = cameraProvider.bindToLifecycle(
-                                        lifecycleOwner,
-                                        CameraSelector.DEFAULT_BACK_CAMERA,
-                                        preview,
-                                        imageAnalyzer
-                                    )
-                                    cameraControlRef = camera.cameraControl
-                                } catch (_: Exception) {}
-                            }, ContextCompat.getMainExecutor(ctx))
-                            previewView
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (hasCameraPermission) {
+                            "Paste the text or link from a QR code."
+                        } else {
+                            "Allow camera access to scan a code, or paste its contents here."
                         },
-                        modifier = Modifier.fillMaxSize()
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    CyberTextField(
+                        value = manualUrlInput,
+                        onValueChange = { manualUrlInput = it },
+                        label = "Paste QR code text or URL",
+                        leadingIcon = Icons.Default.QrCodeScanner
                     )
 
-                    if (isAnalyzing) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(DarkBackground.copy(alpha = 0.7f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(color = PrimaryBlue)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    CyberButton(
+                        text = "Check content",
+                        enabled = manualUrlInput.isNotBlank() && !isAnalyzing,
+                        onClick = {
+                            if (manualUrlInput.isNotBlank()) {
+                                scannedPayload = manualUrlInput
+                                analyzePayload(manualUrlInput, phishingRepository, scope) { res, analyzing ->
+                                    scanResultModel = res
+                                    isAnalyzing = analyzing
+                                }
+                            }
                         }
-                    }
-                }
+                    )
 
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Point camera at any QR code to inspect destination safety.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
-                    fontSize = 12.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Scan Results Section
-        scannedPayload?.let { payload ->
-            val threatLevel = scanResultModel?.threatLevel ?: ThreatLevel.SAFE
-            val statusColor = when (threatLevel) {
-                ThreatLevel.SAFE -> SuccessGreen
-                ThreatLevel.SUSPICIOUS -> WarningOrange
-                ThreatLevel.DANGEROUS -> DangerRed
-            }
-            val badgeStatus = when (threatLevel) {
-                ThreatLevel.SAFE -> CyberStatus.SAFE
-                ThreatLevel.SUSPICIOUS -> CyberStatus.WARNING
-                ThreatLevel.DANGEROUS -> CyberStatus.DANGER
-            }
-
-            CyberCard(borderColor = statusColor) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = if (threatLevel == ThreatLevel.SAFE) Icons.Default.Security else Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = statusColor,
-                            modifier = Modifier.size(32.dp)
+                    if (!hasCameraPermission) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        CyberOutlinedButton(
+                            text = "Allow camera access",
+                            onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = when (threatLevel) {
-                                    ThreatLevel.DANGEROUS -> "HIGH RISK QR DESTINATION"
-                                    ThreatLevel.SUSPICIOUS -> "SUSPICIOUS QR CODE"
-                                    ThreatLevel.SAFE -> "QR DESTINATION LOW RISK"
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                color = statusColor,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Risk Score: ${scanResultModel?.riskScore ?: 0}/100",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
+                    } else {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        TextButton(onClick = { manualInputMode = false }) {
+                            Text(text = "Use camera", color = PrimaryBlue)
                         }
                     }
-                    CyberBadge(status = badgeStatus, label = threatLevel.name)
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = BorderColor)
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(text = "Extracted QR Payload / URL:", style = MaterialTheme.typography.titleSmall, color = TextSecondary)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = payload,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(text = "Security Findings:", style = MaterialTheme.typography.titleSmall, color = TextSecondary)
-                Spacer(modifier = Modifier.height(4.dp))
-
-                scanResultModel?.reasons?.forEach { reason ->
-                    Row(modifier = Modifier.padding(vertical = 2.dp)) {
-                        Text(text = "• ", color = statusColor, fontWeight = FontWeight.Bold)
-                        Text(text = reason, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            } else {
+                // Live Camera Preview Card with ML Kit
+                CyberCard(borderColor = PrimaryBlue) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Camera",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary
+                        )
+                        Row {
+                            IconButton(onClick = {
+                                flashOn = !flashOn
+                                cameraControlRef?.enableTorch(flashOn)
+                            }) {
+                                Icon(
+                                    imageVector = if (flashOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
+                                    contentDescription = "Flashlight",
+                                    tint = if (flashOn) WarningOrange else TextSecondary
+                                )
+                            }
+                            IconButton(onClick = { manualInputMode = true }) {
+                                Icon(imageVector = Icons.Default.Keyboard, contentDescription = "Manual Input", tint = PrimaryBlue)
+                            }
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                // Safety Warning Notice
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(CardSurfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AndroidView(
+                            factory = { ctx ->
+                                val previewView = PreviewView(ctx).apply {
+                                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                                }
+                                val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+                                cameraProviderFuture.addListener({
+                                    try {
+                                        val cameraProvider = cameraProviderFuture.get()
+                                        val preview = Preview.Builder().build().also {
+                                            it.setSurfaceProvider(previewView.surfaceProvider)
+                                        }
+
+                                        val imageAnalyzer = ImageAnalysis.Builder()
+                                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                                            .build()
+                                            .also { analysis ->
+                                                analysis.setAnalyzer(Executors.newSingleThreadExecutor()) { imageProxy ->
+                                                    processImageProxy(
+                                                        imageProxy,
+                                                        onQrDetected = { rawValue ->
+                                                            if (scannedPayload == null) {
+                                                                scannedPayload = rawValue
+                                                                analyzePayload(rawValue, phishingRepository, scope) { res, analyzing ->
+                                                                    scanResultModel = res
+                                                                    isAnalyzing = analyzing
+                                                                }
+                                                            }
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                        cameraProvider.unbindAll()
+                                        val camera = cameraProvider.bindToLifecycle(
+                                            lifecycleOwner,
+                                            CameraSelector.DEFAULT_BACK_CAMERA,
+                                            preview,
+                                            imageAnalyzer
+                                        )
+                                        cameraControlRef = camera.cameraControl
+                                    } catch (_: Exception) {
+                                        manualInputMode = true
+                                        Toast.makeText(ctx, "Camera unavailable. Use manual entry.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }, ContextCompat.getMainExecutor(ctx))
+                                previewView
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        if (isAnalyzing) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(AppBackground.copy(alpha = 0.7f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = PrimaryBlue)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "⚠️ Security Warning: Never automatically open scanned URLs from untrusted sources. Verify domain certificates first.",
-                        modifier = Modifier.padding(12.dp),
+                        text = "Fit the QR code inside the camera preview.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
+                        color = TextSecondary,
                         fontSize = 12.sp
                     )
                 }
+            }
 
-                Spacer(modifier = Modifier.height(20.dp))
+            scannedPayload?.let { payload ->
+                Spacer(modifier = Modifier.height(16.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
+                val result = scanResultModel.takeUnless { isAnalyzing }
+                val threatLevel = result?.threatLevel
+                val statusColor = when (threatLevel) {
+                    ThreatLevel.SAFE -> SuccessGreen
+                    ThreatLevel.SUSPICIOUS -> WarningOrange
+                    ThreatLevel.DANGEROUS -> DangerRed
+                    null -> PrimaryAccent
+                }
+                val statusTitle = when (threatLevel) {
+                    ThreatLevel.SAFE -> "Low risk"
+                    ThreatLevel.SUSPICIOUS -> "Suspicious link"
+                    ThreatLevel.DANGEROUS -> "High-risk link"
+                    null -> "Checking QR content"
+                }
+                val isWebLink = payload.startsWith("http://", ignoreCase = true) ||
+                    payload.startsWith("https://", ignoreCase = true)
+
+                CyberCard(borderColor = statusColor) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (threatLevel == ThreatLevel.SUSPICIOUS || threatLevel == ThreatLevel.DANGEROUS) {
+                                Icons.Default.Warning
+                            } else {
+                                Icons.Default.Security
+                            },
+                            contentDescription = null,
+                            tint = statusColor,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(statusTitle, style = MaterialTheme.typography.titleLarge, color = statusColor)
+                            if (result != null) {
+                                Text(
+                                    text = "Risk score ${result.riskScore}/100",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = if (isWebLink) "QR link" else "QR content",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TextSecondary
+                    )
+                    Text(payload, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+
+                    if (result != null && result.reasons.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("Findings", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        result.reasons.forEach { reason ->
+                            Text(
+                                text = reason,
+                                modifier = Modifier.padding(top = 4.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+
+                    if (isWebLink) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Check the address before opening the link.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CyberButton(
-                            text = "COPY CONTENT",
+                            text = if (isWebLink) "Copy link" else "Copy content",
                             icon = Icons.Default.ContentCopy,
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                val clip = ClipData.newPlainText("CyberShield QR Payload", payload)
-                                clipboard.setPrimaryClip(clip)
+                                clipboard.setPrimaryClip(ClipData.newPlainText("QR content", payload))
                                 Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
                             }
                         )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        CyberOutlinedButton(
-                            text = "SCAN ANOTHER",
-                            icon = Icons.Default.Refresh,
-                            onClick = {
-                                scannedPayload = null
-                                scanResultModel = null
-                            }
-                        )
-                    }
-                }
-
-                if (payload.startsWith("http://") || payload.startsWith("https://")) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    CyberButton(
-                        text = "OPEN SAFELY IN BROWSER",
-                        icon = Icons.Default.OpenInBrowser,
-                        containerColor = if (threatLevel == ThreatLevel.DANGEROUS) DangerRed else PrimaryBlue,
-                        onClick = {
-                            try {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(payload))
-                                context.startActivity(intent)
-                            } catch (_: Exception) {
-                                Toast.makeText(context, "Unable to open URL", Toast.LENGTH_SHORT).show()
-                            }
+                        if (!isAnalyzing) {
+                            CyberOutlinedButton(
+                                text = if (manualInputMode || !hasCameraPermission) "Check another" else "Scan another",
+                                icon = Icons.Default.Refresh,
+                                onClick = {
+                                    scannedPayload = null
+                                    scanResultModel = null
+                                }
+                            )
                         }
-                    )
+                        if (isWebLink && !isAnalyzing) {
+                            CyberOutlinedButton(
+                                text = "Open in browser",
+                                icon = Icons.Default.OpenInBrowser,
+                                onClick = {
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(payload)))
+                                    } catch (_: Exception) {
+                                        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -410,6 +398,7 @@ private fun processImageProxy(
             .addOnFailureListener {}
             .addOnCompleteListener {
                 imageProxy.close()
+                scanner.close()
             }
     } else {
         imageProxy.close()

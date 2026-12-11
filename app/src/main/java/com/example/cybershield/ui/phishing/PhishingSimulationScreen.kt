@@ -31,7 +31,7 @@ fun PhishingSimulationScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -84,7 +84,7 @@ fun PhishingSimulationScreen(
                     progress = { (uiState.currentIndex + 1).toFloat() / uiState.scenarios.size },
                     modifier = Modifier.fillMaxWidth().height(6.dp),
                     color = PrimaryBlue,
-                    trackColor = DarkCardSurfaceVariant
+                    trackColor = CardSurfaceVariant
                 )
             }
 

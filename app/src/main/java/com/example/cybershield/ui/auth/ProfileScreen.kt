@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -18,16 +19,20 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cybershield.BuildConfig
 import com.example.cybershield.core.components.*
 import com.example.cybershield.core.theme.*
 import kotlinx.coroutines.launch
@@ -35,12 +40,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProfileScreen(
     authViewModel: AuthViewModel,
+    themeViewModel: ThemeViewModel,
     onLogout: () -> Unit,
     onOpenHistory: () -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val themeViewModel: ThemeViewModel = viewModel()
+    val appearance by themeViewModel.appearance.collectAsState()
+    var showAppearance by rememberSaveable { mutableStateOf(false) }
     val dailyTipsEnabled by themeViewModel.dailyTipsEnabled.collectAsState()
 
     val context = LocalContext.current
@@ -72,19 +79,18 @@ fun ProfileScreen(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = AppBackground,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(AppBackground)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Header: Your space + Settings gear
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -95,7 +101,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(DarkCardSurface),
+                            .background(CardSurface),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -107,7 +113,7 @@ fun ProfileScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Your space",
+                        text = "My profile",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = TextPrimary,
                         fontSize = 22.sp
@@ -143,13 +149,15 @@ fun ProfileScreen(
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = uiState.email,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            fontSize = 12.sp
-                        )
+                        if (uiState.email.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = uiState.email,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
 
@@ -161,11 +169,15 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    StatItem(value = "${uiState.totalScans}", label = "Checks")
+                    StatItem(value = uiState.totalScans.toString(), label = "Checks", modifier = Modifier.weight(1f))
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
-                    StatItem(value = uiState.threatsDetected.toString(), label = "Threats")
+                    StatItem(value = uiState.threatsDetected.toString(), label = "Threats", modifier = Modifier.weight(1f))
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
-                    StatItem(value = uiState.quizAverageScore?.let { "$it%" } ?: "—", label = "Quiz avg.")
+                    StatItem(
+                        value = uiState.quizAverageScore?.let { "$it%" } ?: "—",
+                        label = "Quiz average",
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -177,7 +189,12 @@ fun ProfileScreen(
                     color = TextPrimary
                 )
 
-                ProfileRowItem(title = "Appearance", trailingText = "Dark", icon = Icons.Default.DarkMode)
+                ProfileRowItem(
+                    title = "Appearance",
+                    trailingText = if (appearance == AppAppearance.SYSTEM) "System" else appearance?.label,
+                    icon = Icons.Default.Palette,
+                    onClick = { showAppearance = true }
+                )
                 ProfileSwitchRow(title = "Daily reminders", checked = dailyTipsEnabled, icon = Icons.Default.Notifications) { checked ->
                     if (checked) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -222,7 +239,7 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "CyberShield 2.0",
+                    text = "CyberShield ${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextMuted,
                     fontSize = 12.sp
@@ -232,11 +249,46 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(32.dp))
         }
 
+        if (showAppearance) {
+            AlertDialog(
+                onDismissRequest = { showAppearance = false },
+                title = { Text("Appearance") },
+                text = {
+                    Column {
+                        AppAppearance.entries.forEach { option ->
+                            val selected = appearance == option
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            themeViewModel.setAppearance(option)
+                                            showAppearance = false
+                                        }
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                RadioButton(selected = selected, onClick = null)
+                                Text(option.label, color = TextPrimary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showAppearance = false }) { Text("Cancel") }
+                }
+            )
+        }
+
         // Logout Confirmation Dialog
         if (uiState.showLogoutDialog) {
             AlertDialog(
                 onDismissRequest = { viewModel.setLogoutDialogVisible(false) },
-                containerColor = DarkCardSurface,
+                containerColor = CardSurface,
                 title = { Text("Sign out", color = TextPrimary, fontWeight = FontWeight.Bold) },
                 text = { Text("Are you sure you want to sign out of CyberShield?", color = TextSecondary) },
                 confirmButton = {
@@ -261,8 +313,8 @@ fun ProfileScreen(
 }
 
 @Composable
-fun StatItem(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun StatItem(value: String, label: String, modifier: Modifier) {
+    Column(modifier = modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge,
@@ -272,6 +324,7 @@ fun StatItem(value: String, label: String) {
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary,
             fontSize = 12.sp
@@ -284,10 +337,13 @@ private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVect
     CyberCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(text = title, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, fontWeight = FontWeight.Medium)
@@ -310,10 +366,13 @@ fun ProfileSwitchRow(title: String, checked: Boolean, icon: ImageVector, onCheck
     CyberCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(text = title, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, fontWeight = FontWeight.Medium)
@@ -325,7 +384,7 @@ fun ProfileSwitchRow(title: String, checked: Boolean, icon: ImageVector, onCheck
                     checkedThumbColor = OnAccent,
                     checkedTrackColor = PrimaryAccent,
                     uncheckedThumbColor = TextSecondary,
-                    uncheckedTrackColor = DarkCardSurfaceVariant
+                    uncheckedTrackColor = CardSurfaceVariant
                 )
             )
         }

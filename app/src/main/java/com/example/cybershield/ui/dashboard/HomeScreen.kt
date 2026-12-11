@@ -66,13 +66,13 @@ fun HomeScreen(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = AppBackground,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(AppBackground)
                 .padding(innerPadding)
                 .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -119,7 +119,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(DarkCardSurface),
+                                    .background(CardSurface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -142,7 +142,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(DarkCardSurface)
+                                .background(CardSurface)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
@@ -226,8 +226,8 @@ fun HomeScreen(
                                 }
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = DarkCardSurfaceVariant,
-                                unfocusedContainerColor = DarkCardSurfaceVariant,
+                                focusedContainerColor = CardSurfaceVariant,
+                                unfocusedContainerColor = CardSurfaceVariant,
                                 focusedBorderColor = PrimaryAccent,
                                 unfocusedBorderColor = OutlineColor,
                                 focusedTextColor = TextPrimary,
@@ -351,7 +351,7 @@ fun HomeScreen(
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
                             color = PrimaryAccent,
-                            trackColor = DarkCardSurfaceVariant
+                            trackColor = CardSurfaceVariant
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -428,7 +428,7 @@ fun HomeScreen(
                                                     modifier = Modifier
                                                         .size(40.dp)
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(DarkCardSurfaceVariant),
+                                                        .background(CardSurfaceVariant),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Icon(
@@ -494,7 +494,7 @@ fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, OutlineColor, RoundedCornerShape(16.dp))
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = DarkCardSurface),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(

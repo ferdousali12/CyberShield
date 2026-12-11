@@ -33,7 +33,7 @@ fun SecurityScoreScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -103,7 +103,7 @@ fun SecurityScoreScreen(
                             progress = { uiState.overallScore / 100f },
                             modifier = Modifier.size(68.dp),
                             color = statusColor,
-                            trackColor = DarkCardSurfaceVariant,
+                            trackColor = CardSurfaceVariant,
                             strokeWidth = 6.dp
                         )
                         Text(
@@ -232,7 +232,7 @@ fun SecurityScoreScreen(
 
             // Explainable Security Disclaimer
             Card(
-                colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                colors = CardDefaults.cardColors(containerColor = CardSurfaceVariant),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
@@ -262,7 +262,7 @@ fun CategoryBadgeRef(label: String, isSelected: Boolean) {
     Box(
         modifier = Modifier
             .background(
-                color = if (isSelected) DarkCardSurfaceVariant else DarkCardSurface,
+                color = if (isSelected) CardSurfaceVariant else CardSurface,
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(horizontal = 8.dp, vertical = 6.dp),

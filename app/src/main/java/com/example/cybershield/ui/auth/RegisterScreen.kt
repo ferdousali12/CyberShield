@@ -41,7 +41,7 @@ fun RegisterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(AppBackground)
             .imePadding(),
         contentAlignment = Alignment.Center
     ) {

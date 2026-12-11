@@ -98,7 +98,7 @@ fun PasswordCheckerComponent(
         if (leakCheckResult != null) {
             Spacer(modifier = Modifier.height(12.dp))
             Card(
-                colors = CardDefaults.cardColors(containerColor = DarkCardSurfaceVariant),
+                colors = CardDefaults.cardColors(containerColor = CardSurfaceVariant),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
@@ -140,7 +140,7 @@ fun PasswordCheckerComponent(
                 .fillMaxWidth()
                 .height(8.dp),
             color = statusColor,
-            trackColor = DarkCardSurfaceVariant
+            trackColor = CardSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(20.dp))

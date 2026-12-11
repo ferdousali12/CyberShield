@@ -20,7 +20,7 @@ data class ProfileUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
-    val displayName: String = "Cyber Cadet",
+    val displayName: String = "Account",
     val email: String = "",
     val memberSince: String = "January 2025",
     val totalScans: Int = 0,
@@ -51,7 +51,7 @@ class ProfileViewModel : ViewModel() {
                 val auth = FirebaseAuth.getInstance()
                 val user = auth.currentUser
                 val email = user?.email ?: ""
-                val name = user?.displayName ?: email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                val name = user?.displayName?.takeIf { it.isNotBlank() } ?: "Account"
                 
                 val creationTimestamp = user?.metadata?.creationTimestamp ?: System.currentTimeMillis()
                 val memberSinceStr = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(creationTimestamp))
@@ -108,7 +108,7 @@ class ProfileViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        displayName = if (name.isBlank()) "Cyber Cadet" else name,
+                        displayName = name,
                         email = email,
                         memberSince = memberSinceStr,
                         totalScans = scansCount,

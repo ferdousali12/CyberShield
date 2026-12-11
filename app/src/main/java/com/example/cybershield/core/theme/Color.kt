@@ -1,34 +1,60 @@
 package com.example.cybershield.core.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Visual Identity Palette (CyberShield 2.0 Reference)
-val DarkBackground = Color(0xFF101816)
-val DarkCardSurface = Color(0xFF1C2924)
-val DarkCardSurfaceVariant = Color(0xFF243630)
-val OutlineColor = Color(0xFF2D4239)
-val BorderColor = OutlineColor
+@Immutable
+internal data class StatusColors(
+    val mutedText: Color,
+    val success: Color,
+    val successBackground: Color,
+    val warningBackground: Color,
+    val errorBackground: Color
+)
 
-val TextPrimary = Color(0xFFF3F5F1)
-val TextSecondary = Color(0xFFA5B6AC)
-val TextMuted = Color(0xFF708577)
+internal val DarkStatusColors = StatusColors(
+    mutedText = Color(0xFF8A9E92),
+    success = Color(0xFF10B981),
+    successBackground = Color(0xFF0F261E),
+    warningBackground = Color(0xFF2E2415),
+    errorBackground = Color(0xFF2D1515)
+)
 
-val PrimaryAccent = Color(0xFFB5F4C5) // Mint
-val PrimaryBlue = PrimaryAccent
-val PrimaryBlueVariant = PrimaryAccent
-val AccentCyan = PrimaryAccent
+internal val LightStatusColors = StatusColors(
+    mutedText = Color(0xFF50685C),
+    success = Color(0xFF17694E),
+    successBackground = Color(0xFFDCEFE3),
+    warningBackground = Color(0xFFFFEBCF),
+    errorBackground = Color(0xFFFCE2E2)
+)
 
-val OnAccent = Color(0xFF101816)
-val AttentionColor = Color(0xFFE8B76A)
+internal val LocalStatusColors = staticCompositionLocalOf { DarkStatusColors }
 
-// Status Colors
-val SuccessGreen = Color(0xFF10B981)
-val SuccessGreenBg = Color(0xFF0F261E)
+val AppBackground: Color @Composable get() = MaterialTheme.colorScheme.background
+val CardSurface: Color @Composable get() = MaterialTheme.colorScheme.surface
+val CardSurfaceVariant: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+val OutlineColor: Color @Composable get() = MaterialTheme.colorScheme.outline
+val BorderColor: Color @Composable get() = OutlineColor
 
-val WarningOrange = Color(0xFFE8B76A)
-val WarningOrangeBg = Color(0xFF2E2415)
+val TextPrimary: Color @Composable get() = MaterialTheme.colorScheme.onSurface
+val TextSecondary: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+val TextMuted: Color @Composable get() = LocalStatusColors.current.mutedText
 
-val DangerRed = Color(0xFFFF7373)
-val DangerRedBg = Color(0xFF2D1515)
+val PrimaryAccent: Color @Composable get() = MaterialTheme.colorScheme.primary
+val PrimaryBlue: Color @Composable get() = PrimaryAccent
+val PrimaryBlueVariant: Color @Composable get() = PrimaryAccent
+val AccentCyan: Color @Composable get() = PrimaryAccent
+val OnAccent: Color @Composable get() = MaterialTheme.colorScheme.onPrimary
 
-val CyberGlow = Color(0x33B5F4C5)
+val AttentionColor: Color @Composable get() = MaterialTheme.colorScheme.tertiary
+val SuccessGreen: Color @Composable get() = LocalStatusColors.current.success
+val SuccessGreenBg: Color @Composable get() = LocalStatusColors.current.successBackground
+val WarningOrange: Color @Composable get() = AttentionColor
+val WarningOrangeBg: Color @Composable get() = LocalStatusColors.current.warningBackground
+val DangerRed: Color @Composable get() = MaterialTheme.colorScheme.error
+val DangerRedBg: Color @Composable get() = LocalStatusColors.current.errorBackground
+
+val CyberGlow: Color @Composable get() = PrimaryAccent.copy(alpha = 0.2f)

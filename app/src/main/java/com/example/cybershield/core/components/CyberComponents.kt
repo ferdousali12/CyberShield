@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.theme.*
@@ -37,7 +38,7 @@ fun CyberCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(20.dp)),
-        colors = CardDefaults.cardColors(containerColor = DarkCardSurface),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -62,13 +63,13 @@ fun CyberButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp),
+            .heightIn(min = 48.dp),
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = OnAccent,
-            disabledContainerColor = DarkCardSurfaceVariant,
+            disabledContainerColor = CardSurfaceVariant,
             disabledContentColor = TextSecondary
         )
     ) {
@@ -86,9 +87,8 @@ fun CyberButton(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold
-                )
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
             )
         }
     }
@@ -105,7 +105,7 @@ fun CyberOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .heightIn(min = 48.dp),
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, PrimaryAccent),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryAccent)
@@ -124,9 +124,8 @@ fun CyberOutlinedButton(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold
-                )
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
             )
         }
     }
@@ -161,8 +160,8 @@ fun CyberTextField(
         } else null,
         trailingIcon = trailingIcon,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = DarkCardSurfaceVariant,
-            unfocusedContainerColor = DarkCardSurface,
+            focusedContainerColor = CardSurfaceVariant,
+            unfocusedContainerColor = CardSurface,
             focusedBorderColor = PrimaryAccent,
             unfocusedBorderColor = OutlineColor,
             focusedLabelColor = PrimaryAccent,
@@ -184,7 +183,7 @@ fun CyberBadge(
         CyberStatus.SAFE -> SuccessGreen.copy(alpha = 0.2f) to SuccessGreen
         CyberStatus.WARNING -> AttentionColor.copy(alpha = 0.2f) to AttentionColor
         CyberStatus.DANGER -> DangerRed.copy(alpha = 0.2f) to DangerRed
-        CyberStatus.INFO -> DarkCardSurfaceVariant to PrimaryAccent
+        CyberStatus.INFO -> CardSurfaceVariant to PrimaryAccent
     }
 
     Box(
@@ -214,22 +213,13 @@ fun CyberTopBar(
 ) {
     TopAppBar(
         title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Shield,
-                    contentDescription = null,
-                    tint = PrimaryAccent,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = TextPrimary
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         },
         navigationIcon = {
             if (onBackClick != null) {
@@ -244,7 +234,7 @@ fun CyberTopBar(
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = DarkBackground,
+            containerColor = AppBackground,
             titleContentColor = TextPrimary
         )
     )
