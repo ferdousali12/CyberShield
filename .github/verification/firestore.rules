@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/scans/{scan} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['type', 'result', 'scannedAt'])
+        && request.resource.data.type == 'PASSWORD'
+        && request.resource.data.result is string
+        && request.resource.data.scannedAt is int;
+    }
+  }
+}
