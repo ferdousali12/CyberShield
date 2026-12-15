@@ -121,7 +121,7 @@ fun ScanHistoryScreen(
             }
         } else {
             if (selectedTab == 0) {
-                // URL Scans List
+                // Scan and password rating history
                 if (uiState.scans.isEmpty()) {
                     EmptyHistoryState("No scans or password ratings recorded yet.")
                 } else {
@@ -140,7 +140,7 @@ fun ScanHistoryScreen(
                             }
                             val dateStr = formatTimestamp(scan.scannedAt)
 
-                            CyberCard(borderColor = if (isPhishing) DangerRed else SuccessGreen) {
+                            CyberCard(borderColor = if (badge == CyberStatus.DANGER) DangerRed else OutlineColor) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -155,7 +155,7 @@ fun ScanHistoryScreen(
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "Scanned on: $dateStr",
+                                            text = if (isPasswordRating) "Rated on: $dateStr" else "Scanned on: $dateStr",
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 12.sp
