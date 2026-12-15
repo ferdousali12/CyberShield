@@ -1,71 +1,26 @@
 package com.example.cybershield.data.repository
 
-import com.example.cybershield.BuildConfig
 import com.example.cybershield.data.model.ScanResultModel
 import com.example.cybershield.data.model.ThreatLevel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
+import kotlinx.coroutines.CancellationException
+import java.net.URI
 
 class PhishingRepository {
     suspend fun analyzeUrl(url: String): Result<ScanResultModel> = withContext(Dispatchers.IO) {
         try {
-            val apiKey = BuildConfig.SAFE_BROWSING_API_KEY
-            var safeBrowsingThreatFound = false
-            var threatTypeDesc = ""
-            var networkErrorOccurred = false
-
-            // 1. Try Google Safe Browsing Lookup API if key is present
-            if (!apiKey.isBlank()) {
-                try {
-                    val apiEndpoint = "https://safebrowsing.googleapis.com/v4/threatMatches:find?key=$apiKey"
-                    val connection = URL(apiEndpoint).openConnection() as HttpURLConnection
-                    connection.requestMethod = "POST"
-                    connection.setRequestProperty("Content-Type", "application/json")
-                    connection.doOutput = true
-                    connection.connectTimeout = 5000
-                    connection.readTimeout = 5000
-
-                    val requestJson = JSONObject().apply {
-                        put("client", JSONObject().put("clientId", "cybershield").put("clientVersion", "2.0"))
-                        put("threatInfo", JSONObject().apply {
-                            put("threatTypes", JSONArray(listOf("MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION")))
-                            put("platformTypes", JSONArray(listOf("ANDROID")))
-                            put("threatEntryTypes", JSONArray(listOf("URL")))
-                            put("threatEntries", JSONArray().put(JSONObject().put("url", url)))
-                        })
-                    }
-
-                    OutputStreamWriter(connection.outputStream).use { it.write(requestJson.toString()) }
-
-                    val responseCode = connection.responseCode
-                    if (responseCode == 200) {
-                        val responseStr = connection.inputStream.bufferedReader().use { it.readText() }
-                        val jsonResponse = JSONObject(responseStr)
-                        if (jsonResponse.has("matches")) {
-                            val matches = jsonResponse.getJSONArray("matches")
-                            if (matches.length() > 0) {
-                                safeBrowsingThreatFound = true
-                                val firstMatch = matches.getJSONObject(0)
-                                threatTypeDesc = firstMatch.optString("threatType", "KNOWN_THREAT").lowercase().replace("_", " ")
-                            }
-                        }
-                    } else {
-                        networkErrorOccurred = true
-                    }
-                } catch (_: Exception) {
-                    networkErrorOccurred = true
-                }
+            val address = url.trim()
+            val parsedUrl = URI(if ("://" in address) address else "https://$address")
+            require(parsedUrl.scheme.equals("http", true) || parsedUrl.scheme.equals("https", true)) {
+                "Enter an HTTP or HTTPS website address."
             }
+            require(!parsedUrl.host.isNullOrBlank()) { "Enter a valid website domain." }
+            val reputation = UrlReputationLookup.check(parsedUrl)
 
-            // 2. Local heuristic checks
-            val normalizedUrl = url.lowercase().trim()
+            val normalizedUrl = parsedUrl.toString().lowercase()
             val reasons = mutableListOf<String>()
             var riskScore = 10
 
@@ -79,7 +34,7 @@ class PhishingRepository {
                 reasons.add("Contains high-risk credential harvesting keywords ('login', 'verify', 'secure').")
             }
 
-            if (normalizedUrl.contains(".xyz") || normalizedUrl.contains(".info") || normalizedUrl.contains(".top") || normalizedUrl.contains(".free")) {
+            if (parsedUrl.host.trimEnd('.').substringAfterLast('.').lowercase() in setOf("xyz", "info", "top", "free")) {
                 riskScore += 40
                 reasons.add("Uses a suspicious Top-Level Domain (TLD) frequently associated with phishing campaigns.")
             }
@@ -89,29 +44,13 @@ class PhishingRepository {
                 reasons.add("Contains obfuscation patterns or ambiguous redirect characters.")
             }
 
-            val threatLevel: ThreatLevel
-            val source: String
-
-            if (safeBrowsingThreatFound) {
-                threatLevel = ThreatLevel.DANGEROUS
-                riskScore = 95
-                reasons.clear()
-                reasons.add("Listed as a known threat by Google Safe Browsing ($threatTypeDesc).")
-                source = "safe_browsing"
-            } else {
-                threatLevel = when {
-                    riskScore >= 70 -> ThreatLevel.DANGEROUS
-                    riskScore >= 35 -> ThreatLevel.SUSPICIOUS
-                    else -> ThreatLevel.SAFE
-                }
-                if (reasons.isEmpty()) {
-                    reasons.add("Not found in Google's threat list.")
-                }
-                source = "safe_browsing"
-            }
-
-            if (networkErrorOccurred) {
-                reasons.add("Live check unavailable, showing basic analysis.")
+            if (reputation.blocked) riskScore = 95
+            reasons.add(0, reputation.explanation)
+            val source = reputation.source
+            val threatLevel = when {
+                riskScore >= 70 -> ThreatLevel.DANGEROUS
+                riskScore >= 35 -> ThreatLevel.SUSPICIOUS
+                else -> ThreatLevel.SAFE
             }
 
             val result = ScanResultModel(
@@ -143,6 +82,8 @@ class PhishingRepository {
             } catch (_: Exception) {}
 
             Result.success(result)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

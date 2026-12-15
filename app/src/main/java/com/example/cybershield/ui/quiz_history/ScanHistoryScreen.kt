@@ -123,7 +123,7 @@ fun ScanHistoryScreen(
             if (selectedTab == 0) {
                 // URL Scans List
                 if (uiState.scans.isEmpty()) {
-                    EmptyHistoryState("No URL scans recorded yet.")
+                    EmptyHistoryState("No scans or password ratings recorded yet.")
                 } else {
                     LazyColumn(
                         modifier = Modifier
@@ -132,7 +132,12 @@ fun ScanHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(uiState.scans, key = { it.scanId }) { scan ->
-                            val isPhishing = scan.result.equals("Phishing", ignoreCase = true) || scan.result.equals("Dangerous", ignoreCase = true)
+                            val isPasswordRating = scan.type == "PASSWORD"
+                            val badge = when (scan.result.lowercase()) {
+                                "phishing", "dangerous" -> CyberStatus.DANGER
+                                "suspicious", "very weak", "weak", "medium" -> CyberStatus.WARNING
+                                else -> CyberStatus.SAFE
+                            }
                             val dateStr = formatTimestamp(scan.scannedAt)
 
                             CyberCard(borderColor = if (isPhishing) DangerRed else SuccessGreen) {
@@ -143,7 +148,7 @@ fun ScanHistoryScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = scan.target,
+                                            text = if (isPasswordRating) "Password strength" else scan.target,
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             fontWeight = FontWeight.Bold
@@ -159,7 +164,7 @@ fun ScanHistoryScreen(
 
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         CyberBadge(
-                                            status = if (isPhishing) CyberStatus.DANGER else CyberStatus.SAFE,
+                                            status = badge,
                                             label = scan.result
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))

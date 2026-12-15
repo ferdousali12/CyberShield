@@ -1,5 +1,6 @@
 package com.example.cybershield.data.repository
 
+import com.example.cybershield.core.util.PasswordStrength
 import com.example.cybershield.data.model.QuizResultRecord
 import com.example.cybershield.data.model.ScanHistoryRecord
 import com.google.firebase.auth.FirebaseAuth
@@ -29,6 +30,29 @@ class HistoryRepository {
         } catch (_: Exception) {
             null
         }
+
+    suspend fun savePasswordStrength(strength: PasswordStrength): Result<Unit> {
+        val db = firestore
+        val uid = currentUserId
+        if (db == null || uid == null) {
+            return Result.failure(IllegalStateException("Sign in to save a password rating."))
+        }
+
+        return try {
+            // The entered text and derived hashes never enter the history write.
+            val record = mapOf(
+                "type" to "PASSWORD",
+                "result" to strength.label,
+                "scannedAt" to System.currentTimeMillis()
+            )
+            db.collection("users").document(uid).collection("scans").add(record).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun getScans(): Result<List<ScanHistoryRecord>> {
         val db = firestore
