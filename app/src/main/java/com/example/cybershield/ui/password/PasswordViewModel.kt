@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cybershield.core.util.PasswordAnalysisResult
 import com.example.cybershield.core.util.PasswordAnalyzer
+import com.example.cybershield.data.repository.HistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,10 +21,15 @@ data class PasswordUiState(
     val isPasswordVisible: Boolean = false,
     val analysisResult: PasswordAnalysisResult = PasswordAnalyzer.evaluate(""),
     val isCheckingLeak: Boolean = false,
-    val leakCheckResult: String? = null
+    val leakCheckResult: String? = null,
+    val isSavingStrength: Boolean = false,
+    val isStrengthSaved: Boolean = false,
+    val strengthSaveMessage: String? = null
 )
 
-class PasswordViewModel : ViewModel() {
+class PasswordViewModel(
+    private val historyRepository: HistoryRepository = HistoryRepository()
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PasswordUiState())
     val uiState: StateFlow<PasswordUiState> = _uiState.asStateFlow()
@@ -34,7 +40,9 @@ class PasswordViewModel : ViewModel() {
             it.copy(
                 passwordInput = password,
                 analysisResult = analysis,
-                leakCheckResult = null
+                leakCheckResult = null,
+                isStrengthSaved = false,
+                strengthSaveMessage = null
             )
         }
     }
@@ -45,7 +53,32 @@ class PasswordViewModel : ViewModel() {
 
     fun clearPassword() {
         _uiState.update {
-            PasswordUiState()
+            PasswordUiState(isSavingStrength = it.isSavingStrength)
+        }
+    }
+
+    fun savePasswordStrength() {
+        val analysis = _uiState.value.let { state ->
+            if (state.passwordInput.isBlank() || state.isSavingStrength || state.isStrengthSaved) return
+            state.analysisResult
+        }
+        _uiState.update { it.copy(isSavingStrength = true, strengthSaveMessage = null) }
+
+        viewModelScope.launch {
+            val result = historyRepository.savePasswordStrength(analysis.strength)
+            _uiState.update { current ->
+                val stillShowingRating = current.analysisResult === analysis
+                current.copy(
+                    isSavingStrength = false,
+                    isStrengthSaved = stillShowingRating && result.isSuccess,
+                    strengthSaveMessage = if (!stillShowingRating) null else result.fold(
+                        onSuccess = { "Rating saved to scan history." },
+                        onFailure = {
+                            (it as? IllegalStateException)?.message ?: "Could not save the rating. Try again."
+                        }
+                    )
+                )
+            }
         }
     }
 

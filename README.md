@@ -4,9 +4,7 @@ CyberShield is an Android app for checking links, messages, and QR codes before 
 
 ## Download for Android
 
-**[Download CyberShield 1.0.2 on Google Drive](https://drive.google.com/file/d/1lz_dj5wYQlWFizC7-PuEGZja59MqQP1I/view?usp=drivesdk)**
-
-This signed APK requires **Android 7.0 or newer**. Open the link, choose **Download**, then open the APK on your Android device. The same download can update a previous CyberShield APK from this project that uses the same signing key.
+CyberShield 1.0.3 requires **Android 7.0 or newer**. Build the APK with the instructions below.
 
 ## What you can do
 
@@ -17,16 +15,18 @@ This signed APK requires **Android 7.0 or newer**. Open the link, choose **Downl
 | Learn | Browse short lessons on phishing, privacy, and passwords, resume the last lesson you opened, or take a five-question quiz. |
 | My profile | Review scan and quiz history, manage daily reminders, and choose Light, Dark, or the device appearance setting. |
 
-The APK uses local rules to flag suspicious link and message patterns. A low-risk result is one signal to consider before opening a link. The email breach screen is a fictional report that demonstrates how to respond to a breach.
+CyberShield checks domain reputation live with Cloudflare and applies local rules to the full URL. A build configured with `SAFE_BROWSING_API_KEY` also supports a full-URL Google Safe Browsing lookup. The result identifies the service used or says when only local checks were available. The email breach screen is a fictional report that demonstrates how to respond to a breach.
+
+On the password checker, **Save rating to history** stores the strength label, record type, and time under the signed-in user's Firestore scan history. The entered password and its hash stay out of Firestore.
 
 ## Build from source
 
 CyberShield is written in **Kotlin** with **Jetpack Compose** and **Material 3**. It uses Firebase Authentication for accounts, Firestore for scan and quiz history, CameraX and ML Kit for QR scanning, and DataStore for local preferences.
 
-The APK above was built from [commit `f43d2c4`](https://github.com/ferdousali12/CyberShield/commit/f43d2c47e26b6bfae748ab6bb0f3f0b5070f346f). To build the current Android source, use **Android SDK 35** and **JDK 25**:
+Build the current Android source with **Android SDK 35** and **JDK 25**. To enable the optional Google lookup, set `SAFE_BROWSING_API_KEY` in your local `local.properties` before building.
 
 ```bash
-git clone --branch cybershield-fixes https://github.com/ferdousali12/CyberShield.git
+git clone https://github.com/ferdousali12/CyberShield.git
 cd CyberShield
 bash ./gradlew :app:assembleDebug
 ```
