@@ -1,7 +1,7 @@
-name: Verify CyberShield Android build
+name: Verify passphrase generator and CS icon
 on:
   push:
-    branches: [verify-cybershield-1.0.3]
+    branches: [verify-passphrase-and-icon]
 permissions:
   contents: read
 jobs:
@@ -22,39 +22,16 @@ jobs:
         run: |
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
-      - name: Verify Cloudflare live responses
+      - name: Verify launcher and APK signature
         run: |
-          set -euo pipefail
-          dns() { curl --fail --silent --show-error --retry 2 -H 'Accept: application/dns-json' --get --data-urlencode type=A --data-urlencode "name=$1" https://security.cloudflare-dns.com/dns-query; }
-          dns example.com | jq -e '.Status == 0 and any(.Answer[]; .type == 1 and .data != "0.0.0.0")'
-          dns malware.testcategory.com | jq -e '.Status == 0 and any(.Answer[]; .type == 1 and .data == "0.0.0.0")'
-      - name: Verify APK signature
-        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk'
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > /tmp/cybershield-badging.txt
+          grep -F "launchable-activity: name='com.example.cybershield.MainActivity'" /tmp/cybershield-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: CyberShield-1.0.3
+          name: CyberShield-passphrase-preview
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/test-results/testDebugUnitTest/*.xml
           if-no-files-found: error
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Prepare the Firebase emulator test build
-        run: |
-          mkdir -p app/src/debug
-          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true" /></manifest>' > app/src/debug/AndroidManifest.xml
-      - name: Launch CyberShield and verify Firestore history on Android
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          script: |
-            adb install app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -n com.example.cybershield/.MainActivity | tee /tmp/cybershield-launch.txt
-            grep -q 'Status: ok' /tmp/cybershield-launch.txt
-            adb shell pidof com.example.cybershield
-            npx --yes firebase-tools@15 emulators:exec --config .github/verification/firebase.json --project demo-cybershield --only auth,firestore 'bash ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.firebaseHistory=true'
