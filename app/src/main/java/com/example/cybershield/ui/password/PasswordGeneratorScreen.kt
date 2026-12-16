@@ -1,161 +1,197 @@
 package com.example.cybershield.ui.password
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.cybershield.core.components.*
-import com.example.cybershield.core.theme.*
+import com.example.cybershield.core.components.CyberCard
+import com.example.cybershield.core.components.CyberTopBar
+import com.example.cybershield.core.components.PrimaryButton
+import com.example.cybershield.core.theme.AccentCyan
 import com.example.cybershield.core.util.PasswordAnalyzer
-import com.example.cybershield.core.util.PasswordStrength
+import com.example.cybershield.core.theme.OnAccent
+import com.example.cybershield.core.theme.PrimaryBlue
 
 @Composable
 fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
+    var wordsInput by remember { mutableStateOf("") }
+    var wordsError by remember { mutableStateOf(false) }
     var passwordLength by remember { mutableStateOf(16f) }
     var includeUppercase by remember { mutableStateOf(true) }
     var includeLowercase by remember { mutableStateOf(true) }
     var includeNumbers by remember { mutableStateOf(true) }
     var includeSymbols by remember { mutableStateOf(true) }
-    var generatedPassword by remember { mutableStateOf(generateSecurePassword(16, true, true, true, true)) }
-    val context = LocalContext.current
+    var result by remember { mutableStateOf<String?>(null) }
 
-    val analysis = remember(generatedPassword) { PasswordAnalyzer.evaluate(generatedPassword) }
-    val strengthLabel = when (analysis.strength) {
-        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> "Weak"
-        PasswordStrength.MEDIUM -> "Good"
-        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> "Strong"
-    }
-    val strengthColor = when (analysis.strength) {
-        PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> DangerRed
-        PasswordStrength.MEDIUM -> WarningOrange
-        PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> SuccessGreen
+    val passphraseMode = wordsInput.isNotBlank()
+    val hasCharacterSet = includeUppercase || includeLowercase || includeNumbers || includeSymbols
+    val context = LocalContext.current
+    val focus = LocalFocusManager.current
+    val scroll = rememberScrollState()
+
+    LaunchedEffect(result, scroll.maxValue) {
+        if (result != null && scroll.maxValue in 1 until Int.MAX_VALUE) {
+            scroll.animateScrollTo(scroll.maxValue)
+        }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .verticalScroll(scroll)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        CyberTopBar(title = "Secure Password Generator", onBackClick = onBackClick)
-
-        Spacer(modifier = Modifier.height(16.dp))
+        CyberTopBar(title = "Password Generator", onBackClick = onBackClick)
 
         CyberCard(borderColor = PrimaryBlue) {
-            Text(
-                text = "Cryptographic Passwords",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Generate high-entropy passwords resilient against brute-force and dictionary attacks.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Password Output Box
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            OutlinedTextField(
+                value = wordsInput,
+                onValueChange = {
+                    wordsInput = it
+                    wordsError = false
+                    result = null
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Words for your passphrase") },
+                placeholder = { Text("coffee river") },
+                supportingText = {
                     Text(
-                        text = generatedPassword,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = AccentCyan,
-                        modifier = Modifier.weight(1f)
+                        if (wordsError) {
+                            "Enter 2–6 words using letters, with up to 24 letters per word."
+                        } else {
+                            "Use 2–6 words. Leave blank for a random password."
+                        }
                     )
-                    IconButton(onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("CyberShield Password", generatedPassword)
-                        clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "Password copied to clipboard!", Toast.LENGTH_SHORT).show()
-                    }) {
-                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = "Copy", tint = PrimaryBlue)
-                    }
+                },
+                isError = wordsError,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            )
+
+            if (!passphraseMode) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Length: ${passwordLength.toInt()} characters")
+                Slider(
+                    value = passwordLength,
+                    onValueChange = {
+                        passwordLength = it
+                        result = null
+                    },
+                    valueRange = 8f..32f,
+                    steps = 23
+                )
+                ToggleRow("Uppercase letters", includeUppercase) {
+                    includeUppercase = it
+                    result = null
+                }
+                ToggleRow("Lowercase letters", includeLowercase) {
+                    includeLowercase = it
+                    result = null
+                }
+                ToggleRow("Numbers", includeNumbers) {
+                    includeNumbers = it
+                    result = null
+                }
+                ToggleRow("Symbols", includeSymbols) {
+                    includeSymbols = it
+                    result = null
+                }
+                if (!hasCharacterSet) {
+                    Text("Select at least one character type.", color = MaterialTheme.colorScheme.error)
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Strength label under password box
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Strength: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = strengthLabel, style = MaterialTheme.typography.bodyMedium, color = strengthColor, fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "Length: ${passwordLength.toInt()} characters",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Slider(
-                value = passwordLength,
-                onValueChange = { passwordLength = it },
-                valueRange = 8f..32f,
-                steps = 23,
-                colors = SliderDefaults.colors(thumbColor = PrimaryBlue, activeTrackColor = PrimaryBlue)
-            )
-
             Spacer(modifier = Modifier.height(16.dp))
-
-            ToggleRow("Uppercase Letters (A-Z)", includeUppercase) { includeUppercase = it }
-            ToggleRow("Lowercase Letters (a-z)", includeLowercase) { includeLowercase = it }
-            ToggleRow("Numeric Digits (0-9)", includeNumbers) { includeNumbers = it }
-            ToggleRow("Special Symbols (!@#$)", includeSymbols) { includeSymbols = it }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
             PrimaryButton(
-                text = "Generate new password",
+                text = if (result == null) "Generate" else "Generate again",
                 icon = Icons.Default.Refresh,
+                enabled = passphraseMode || hasCharacterSet,
                 onClick = {
-                    generatedPassword = generateSecurePassword(
-                        passwordLength.toInt(),
-                        includeUppercase,
-                        includeLowercase,
-                        includeNumbers,
-                        includeSymbols
-                    )
+                    val words = parsePassphraseWords(wordsInput)
+                    if (passphraseMode && !areValidPassphraseWords(words)) {
+                        wordsError = true
+                    } else {
+                        focus.clearFocus()
+                        result = if (passphraseMode) {
+                            generatePassphrase(words)
+                        } else {
+                            generateSecurePassword(
+                                passwordLength.toInt(),
+                                includeUppercase,
+                                includeLowercase,
+                                includeNumbers,
+                                includeSymbols
+                            )
+                        }
+                    }
                 }
             )
         }
 
-        Spacer(modifier = Modifier.height(80.dp))
+        result?.let { value ->
+            val strength = remember(value) { PasswordAnalyzer.evaluate(value).strength.label }
+            CyberCard(borderColor = PrimaryBlue) {
+                Text(
+                    text = if (passphraseMode) "Generated passphrase" else "Generated password",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = AccentCyan
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Strength estimate: $strength", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedButton(onClick = { copyPassword(context, value) }) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Copy")
+                }
+            }
+        }
+    }
+}
+
+private fun copyPassword(context: Context, value: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    val clip = ClipData.newPlainText("CyberShield password", value)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        clip.description.extras = PersistableBundle().apply {
+            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+    }
+    clipboard.setPrimaryClip(clip)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -175,23 +211,4 @@ fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
             colors = SwitchDefaults.colors(checkedThumbColor = OnAccent, checkedTrackColor = PrimaryBlue)
         )
     }
-}
-
-fun generateSecurePassword(length: Int, upper: Boolean, lower: Boolean, nums: Boolean, syms: Boolean): String {
-    val uChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    val lChars = "abcdefghijklmnopqrstuvwxyz"
-    val nChars = "0123456789"
-    val sChars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
-
-    var pool = ""
-    if (upper) pool += uChars
-    if (lower) pool += lChars
-    if (nums) pool += nChars
-    if (syms) pool += sChars
-
-    if (pool.isEmpty()) pool = lChars
-
-    return (1..length)
-        .map { pool.random() }
-        .joinToString("")
 }
