@@ -155,7 +155,7 @@ class PresentationCaptureTest {
             waitText("Password strength")
             take("11-history")
             waitText("Quiz Results").click()
-            waitText("80% Score")
+            waitText("80% SCORE")
             take("12-quiz-history")
         }
     }

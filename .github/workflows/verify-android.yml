@@ -25,6 +25,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Prepare local Firebase emulator configuration
         run: |
+          sed -i '/^plugins {$/,+2d' settings.gradle.kts
           mkdir -p app/src/debug
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true" /></manifest>' > app/src/debug/AndroidManifest.xml
       - uses: reactivecircus/android-emulator-runner@v2
