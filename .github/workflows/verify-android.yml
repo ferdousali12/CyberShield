@@ -1,7 +1,7 @@
-name: Verify CyberShield 1.0.4
+name: Verify CyberShield 1.0.5
 on:
   push:
-    branches: [verify-password-tools-and-history]
+    branches: [verify-light-theme-and-checkup]
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,7 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > /tmp/cybershield-badging.txt
-          grep -F "versionName='1.0.4'" /tmp/cybershield-badging.txt
+          grep -F "versionName='1.0.5'" /tmp/cybershield-badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources "$apk" > /tmp/cybershield-resources.txt
           grep -F "mipmap/cybershield_launcher" /tmp/cybershield-resources.txt
       - name: Verify Cloudflare live responses
@@ -39,7 +39,7 @@ jobs:
         run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk'
       - uses: actions/upload-artifact@v4
         with:
-          name: CyberShield-1.0.4
+          name: CyberShield-1.0.5
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/test-results/testDebugUnitTest/*.xml
