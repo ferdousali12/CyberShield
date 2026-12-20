@@ -84,7 +84,7 @@ fun ScanHistoryScreen(
             Tab(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
-                text = { Text("URL Scans (${uiState.scans.size})", color = if (selectedTab == 0) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
+                text = { Text("Scans (${uiState.scans.size})", color = if (selectedTab == 0) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
                 icon = { Icon(imageVector = Icons.Default.History, contentDescription = null, tint = if (selectedTab == 0) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) }
             )
             Tab(
@@ -97,6 +97,15 @@ fun ScanHistoryScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        val syncMessage = if (selectedTab == 0) uiState.scansMessage else uiState.quizzesMessage
+        (uiState.errorMessage ?: syncMessage)?.let { message ->
+            CyberCard(borderColor = WarningOrange) {
+                Text(message, style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = viewModel::loadHistory, enabled = !uiState.isLoading) { Text("Retry sync") }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         if (uiState.isLoading) {
             Box(
                 modifier = Modifier
@@ -105,19 +114,6 @@ fun ScanHistoryScreen(
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(color = PrimaryBlue)
-            }
-        } else if (uiState.errorMessage != null && !isOffline) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = uiState.errorMessage ?: "Error loading history",
-                    color = DangerRed,
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
         } else {
             if (selectedTab == 0) {

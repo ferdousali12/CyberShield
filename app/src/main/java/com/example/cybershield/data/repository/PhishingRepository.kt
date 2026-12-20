@@ -2,8 +2,6 @@ package com.example.cybershield.data.repository
 
 import com.example.cybershield.data.model.ScanResultModel
 import com.example.cybershield.data.model.ThreatLevel
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
@@ -61,25 +59,16 @@ class PhishingRepository {
                 source = source
             )
 
-            // Save result to Firestore users/{uid}/scans
-            try {
-                val uid = FirebaseAuth.getInstance().currentUser?.uid
-                if (uid != null) {
-                    val db = FirebaseFirestore.getInstance()
-                    val scanData = hashMapOf(
-                        "type" to "URL",
-                        "target" to url,
-                        "result" to when (threatLevel) {
-                            ThreatLevel.SAFE -> "Safe"
-                            ThreatLevel.SUSPICIOUS -> "Suspicious"
-                            ThreatLevel.DANGEROUS -> "Phishing"
-                        },
-                        "source" to source,
-                        "scannedAt" to System.currentTimeMillis()
-                    )
-                    db.collection("users").document(uid).collection("scans").add(scanData)
-                }
-            } catch (_: Exception) {}
+            HistoryRepository().saveUrl(
+                target = url,
+                result = when (threatLevel) {
+                    ThreatLevel.SAFE -> "Safe"
+                    ThreatLevel.SUSPICIOUS -> "Suspicious"
+                    ThreatLevel.DANGEROUS -> "Phishing"
+                },
+                source = source,
+                scannedAt = result.timestamp
+            )
 
             Result.success(result)
         } catch (e: CancellationException) {

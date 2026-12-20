@@ -46,6 +46,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    LaunchedEffect(viewModel) { viewModel.loadUserProfileData() }
     val appearance by themeViewModel.appearance.collectAsState()
     var showAppearance by rememberSaveable { mutableStateOf(false) }
     val dailyTipsEnabled by themeViewModel.dailyTipsEnabled.collectAsState()
@@ -171,13 +172,21 @@ fun ProfileScreen(
                 ) {
                     StatItem(value = uiState.totalScans.toString(), label = "Checks", modifier = Modifier.weight(1f))
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
-                    StatItem(value = uiState.threatsDetected.toString(), label = "Threats", modifier = Modifier.weight(1f))
+                    StatItem(value = uiState.threatsDetected.toString(), label = "Flagged threats", modifier = Modifier.weight(1f))
                     VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
                     StatItem(
                         value = uiState.quizAverageScore?.let { "$it%" } ?: "—",
                         label = "Quiz average",
                         modifier = Modifier.weight(1f)
                     )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Checks include saved link scans and password ratings. Flagged threats are scans marked dangerous.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                val attemptText = if (uiState.quizAttempts == 1) "1 completed quiz" else "${uiState.quizAttempts} completed quizzes"
+                Text(attemptText, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                uiState.historyMessage?.let { message ->
+                    Text(message, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    TextButton(onClick = viewModel::loadUserProfileData, enabled = !uiState.isLoading) { Text("Retry sync") }
                 }
             }
 

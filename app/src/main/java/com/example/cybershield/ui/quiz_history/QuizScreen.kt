@@ -39,6 +39,10 @@ fun QuizScreen(
             incorrectCount = uiState.incorrectCount,
             totalQuestions = uiState.questions.size,
             percentageScore = uiState.percentageScore,
+            saveMessage = uiState.saveMessage,
+            isSavingResult = uiState.isSavingResult,
+            canRetrySave = uiState.canRetrySave,
+            onRetrySave = viewModel::saveResult,
             onRestart = { viewModel.startQuiz() },
             onViewHistory = onNavigateToHistory,
             onBackClick = onBackClick
@@ -208,6 +212,10 @@ fun QuizResultScreen(
     incorrectCount: Int,
     totalQuestions: Int,
     percentageScore: Int,
+    saveMessage: String?,
+    isSavingResult: Boolean,
+    canRetrySave: Boolean,
+    onRetrySave: () -> Unit,
     onRestart: () -> Unit,
     onViewHistory: () -> Unit,
     onBackClick: () -> Unit
@@ -269,8 +277,16 @@ fun QuizResultScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        saveMessage?.let { message ->
+            Text(message, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        if (canRetrySave) {
+            TextButton(onClick = onRetrySave) { Text("Retry saving score") }
+        }
         CyberButton(
             text = "RESTART QUIZ",
+            enabled = !isSavingResult,
             icon = Icons.Default.Refresh,
             onClick = onRestart,
             containerColor = PrimaryBlue
@@ -279,8 +295,8 @@ fun QuizResultScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         CyberOutlinedButton(
-            text = "VIEW SCAN HISTORY",
-            onClick = onViewHistory
+            text = "View history",
+            onClick = { if (!isSavingResult) onViewHistory() }
         )
     }
 }

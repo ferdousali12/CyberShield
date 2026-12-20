@@ -155,8 +155,8 @@ fun ProtectionCenterScreen(
             )
 
             ProtectToolCard(
-                title = "Email breach example",
-                subtitle = "See a simulated email breach report",
+                title = "Email breach demo",
+                subtitle = "Try a fictional address and see a sample report",
                 icon = Icons.Default.MarkEmailRead,
                 onClick = onNavigateToEmailBreach
             )

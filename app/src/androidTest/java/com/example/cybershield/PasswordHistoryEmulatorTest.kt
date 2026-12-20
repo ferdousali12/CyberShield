@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.cybershield.core.util.PasswordAnalyzer
 import com.example.cybershield.data.repository.HistoryRepository
+import com.example.cybershield.data.repository.HistorySave
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
@@ -52,8 +53,25 @@ class PasswordHistoryEmulatorTest {
                 val data = requireNotNull(saved.get(Source.SERVER).await().data)
                 assertEquals(setOf("type", "result", "scannedAt"), data.keys)
 
+                assertEquals(HistorySave.SYNCED, repository.saveQuiz(4, 5, 10, "first-quiz").getOrThrow())
+                db.disableNetwork().await()
+                try {
+                    assertEquals(HistorySave.SAVED_ON_DEVICE,
+                        repository.saveQuiz(2, 5, 20, "offline-quiz").getOrThrow())
+                    val offlineScores = repository.loadQuizResults().getOrThrow()
+                    assertTrue(offlineScores.syncMessage != null)
+                    assertEquals(listOf(40, 80), offlineScores.records.map { it.scorePercent })
+                } finally {
+                    db.enableNetwork().await()
+                }
+                db.waitForPendingWrites().await()
+                val syncedScores = repository.loadQuizResults().getOrThrow().records
+                assertEquals(2, syncedScores.size)
+                assertEquals(60.0, syncedScores.map { it.scorePercent }.average(), 0.0)
+
                 auth.signOut()
                 auth.signInAnonymously().await()
+                assertTrue(repository.getQuizResults().getOrThrow().isEmpty())
                 val failure = runCatching { saved.get(Source.SERVER).await() }.exceptionOrNull()
                 assertTrue(failure is FirebaseFirestoreException &&
                     failure.code == FirebaseFirestoreException.Code.PERMISSION_DENIED)

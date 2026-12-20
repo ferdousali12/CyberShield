@@ -4,14 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cybershield.data.model.QuizQuestion
 import com.example.cybershield.data.repository.QuizRepository
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
+import com.example.cybershield.data.repository.HistoryRepository
+import com.example.cybershield.data.repository.HistorySave
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
+import java.util.UUID
 
 data class QuizUiState(
     val questions: List<QuizQuestion> = emptyList(),
@@ -22,21 +22,30 @@ data class QuizUiState(
     val correctCount: Int = 0,
     val incorrectCount: Int = 0,
     val percentageScore: Int = 0,
-    val pointsEarned: Int = 0
+    val pointsEarned: Int = 0,
+    val saveMessage: String? = null,
+    val isSavingResult: Boolean = false,
+    val canRetrySave: Boolean = false
 )
 
 class QuizViewModel(
-    private val repository: QuizRepository = QuizRepository()
+    private val repository: QuizRepository = QuizRepository(),
+    private val history: HistoryRepository = HistoryRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuizUiState())
     val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
+
+    private var attemptId = UUID.randomUUID().toString()
+    private var completedAt = 0L
 
     init {
         startQuiz()
     }
 
     fun startQuiz() {
+        if (_uiState.value.isSavingResult) return
+        attemptId = UUID.randomUUID().toString()
         val allQuestions = repository.getQuestions()
         // Exactly 5 questions per attempt
         val selectedQuestions = allQuestions.shuffled().take(5)
@@ -78,10 +87,7 @@ class QuizViewModel(
             }
         } else {
             var correct = 0
-            val questionIds = mutableListOf<Int>()
-
             state.questions.forEachIndexed { index, question ->
-                questionIds.add(question.id)
                 val selected = state.selectedAnswers[index]
                 if (selected == question.correctAnswerIndex) {
                     correct++
@@ -92,6 +98,7 @@ class QuizViewModel(
             val percentage = (correct * 100) / state.questions.size // e.g. 4/5 = 80%
             val points = correct * 20 // 20 points per correct answer
 
+            completedAt = System.currentTimeMillis()
             _uiState.update {
                 it.copy(
                     isQuizFinished = true,
@@ -102,25 +109,28 @@ class QuizViewModel(
                 )
             }
 
-            // Save to Firestore
-            viewModelScope.launch {
-                try {
-                    val uid = FirebaseAuth.getInstance().currentUser?.uid
-                    if (uid != null) {
-                        val db = FirebaseFirestore.getInstance()
-                        val resultId = db.collection("users").document(uid).collection("quizResults").document().id
-                        val resultData = hashMapOf(
-                            "resultId" to resultId,
-                            "score" to correct,
-                            "totalQuestions" to state.questions.size,
-                            "percentage" to percentage,
-                            "points" to points,
-                            "questionIds" to questionIds,
-                            "completedAt" to System.currentTimeMillis()
-                        )
-                        db.collection("users").document(uid).collection("quizResults").document(resultId).set(resultData).await()
-                    }
-                } catch (_: Exception) {}
+            saveResult()
+        }
+    }
+
+    fun saveResult() {
+        val state = _uiState.value
+        if (!state.isQuizFinished || state.isSavingResult || (state.saveMessage != null && !state.canRetrySave)) return
+        _uiState.update { it.copy(isSavingResult = true, canRetrySave = false, saveMessage = "Saving quiz result…") }
+        viewModelScope.launch {
+            val result = history.saveQuiz(state.correctCount, state.questions.size, completedAt, attemptId)
+            _uiState.update {
+                it.copy(
+                    isSavingResult = false,
+                    canRetrySave = result.isFailure,
+                    saveMessage = result.fold(
+                        onSuccess = { status ->
+                            if (status == HistorySave.SYNCED) "Quiz result saved to history."
+                            else "Quiz result saved on this device. Cloud sync is pending."
+                        },
+                        onFailure = { "Could not save the quiz result. Try again before leaving." }
+                    )
+                )
             }
         }
     }

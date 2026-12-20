@@ -115,20 +115,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(CardSurface),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Shield,
-                                    contentDescription = null,
-                                    tint = PrimaryAccent,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
+                            CyberShieldLogo(modifier = Modifier.size(36.dp))
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = "CyberShield",

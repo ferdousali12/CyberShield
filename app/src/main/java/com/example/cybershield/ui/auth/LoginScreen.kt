@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.components.CyberButton
 import com.example.cybershield.core.components.CyberCard
 import com.example.cybershield.core.components.CyberTextField
+import com.example.cybershield.core.components.CyberShieldLogo
 import com.example.cybershield.core.theme.*
 
 @Composable
@@ -50,12 +50,7 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Shield,
-                contentDescription = null,
-                tint = PrimaryAccent,
-                modifier = Modifier.size(72.dp)
-            )
+            CyberShieldLogo(modifier = Modifier.size(72.dp))
 
             Spacer(modifier = Modifier.height(16.dp))
 

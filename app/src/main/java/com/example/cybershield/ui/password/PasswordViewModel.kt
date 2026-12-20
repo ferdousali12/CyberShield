@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.cybershield.core.util.PasswordAnalysisResult
 import com.example.cybershield.core.util.PasswordAnalyzer
 import com.example.cybershield.data.repository.HistoryRepository
+import com.example.cybershield.data.repository.HistorySave
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,7 +73,10 @@ class PasswordViewModel(
                     isSavingStrength = false,
                     isStrengthSaved = stillShowingRating && result.isSuccess,
                     strengthSaveMessage = if (!stillShowingRating) null else result.fold(
-                        onSuccess = { "Rating saved to scan history." },
+                        onSuccess = { status ->
+                            if (status == HistorySave.SYNCED) "Rating saved to scan history."
+                            else "Rating saved on this device. Cloud sync is pending."
+                        },
                         onFailure = {
                             (it as? IllegalStateException)?.message ?: "Could not save the rating. Try again."
                         }

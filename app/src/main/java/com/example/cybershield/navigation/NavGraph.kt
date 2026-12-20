@@ -248,11 +248,11 @@ fun CyberShieldNavGraph(
             }
 
             composable(Screen.Password.route) {
-                PasswordCheckerScreen()
+                PasswordToolsScreen(onBackClick = { navController.popBackStack() })
             }
 
             composable(Screen.PasswordGenerator.route) {
-                PasswordGeneratorScreen(onBackClick = { navController.popBackStack() })
+                PasswordToolsScreen(onBackClick = { navController.popBackStack() }, startWithGenerator = true)
             }
 
             composable(Screen.EmailBreach.route) {

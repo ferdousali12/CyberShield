@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import android.os.PersistableBundle
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cybershield.core.components.CyberCard
-import com.example.cybershield.core.components.CyberTopBar
 import com.example.cybershield.core.components.PrimaryButton
 import com.example.cybershield.core.theme.AccentCyan
 import com.example.cybershield.core.util.PasswordAnalyzer
@@ -34,7 +32,7 @@ import com.example.cybershield.core.theme.OnAccent
 import com.example.cybershield.core.theme.PrimaryBlue
 
 @Composable
-fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
+internal fun PasswordGeneratorContent() {
     var wordsInput by remember { mutableStateOf("") }
     var wordsError by remember { mutableStateOf(false) }
     var passwordLength by remember { mutableStateOf(16f) }
@@ -59,14 +57,10 @@ fun PasswordGeneratorScreen(onBackClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .imePadding()
-            .verticalScroll(scroll)
-            .padding(16.dp),
+            .verticalScroll(scroll),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        CyberTopBar(title = "Password Generator", onBackClick = onBackClick)
-
         CyberCard(borderColor = PrimaryBlue) {
             OutlinedTextField(
                 value = wordsInput,

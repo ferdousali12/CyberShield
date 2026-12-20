@@ -4,14 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cybershield.data.model.ScanHistoryRecord
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
+import com.example.cybershield.data.repository.HistoryRepository
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 
 data class AttentionCardItem(
     val id: String,
@@ -46,32 +45,11 @@ class HomeViewModel : ViewModel() {
                 val user = FirebaseAuth.getInstance().currentUser
                 val email = user?.email ?: ""
                 val name = user?.displayName ?: email.substringBefore("@").replaceFirstChar { it.uppercase() }
-                val uid = user?.uid
-
-                var scans = emptyList<ScanHistoryRecord>()
-                var hasQuizRecently = false
-
-                if (uid != null) {
-                    val db = FirebaseFirestore.getInstance()
-
-                    // Scans
-                    try {
-                        val scanSnap = db.collection("users").document(uid).collection("scans")
-                            .orderBy("scannedAt", Query.Direction.DESCENDING)
-                            .get().await()
-                        scans = scanSnap.documents.mapNotNull { it.toObject(ScanHistoryRecord::class.java)?.copy(scanId = it.id) }
-                    } catch (_: Exception) {}
-
-                    // Quiz records in last 7 days
-                    try {
-                        val sevenDaysAgo = System.currentTimeMillis() - (7L * 24 * 60 * 60 * 1000)
-                        val quizSnap = db.collection("users").document(uid).collection("quizResults")
-                            .whereGreaterThan("completedAt", sevenDaysAgo)
-                            .get().await()
-                        hasQuizRecently = !quizSnap.isEmpty
-                    } catch (_: Exception) {}
-
-                }
+                val history = HistoryRepository()
+                val scanRead = async { history.getScans() }
+                val quizRead = async { history.getQuizResults() }
+                val scans = scanRead.await().getOrDefault(emptyList()).filter { it.type == "URL" }
+                val quizResults = quizRead.await().getOrDefault(emptyList())
 
                 // Check needs attention items
                 val attentionList = mutableListOf<AttentionCardItem>()
@@ -82,7 +60,7 @@ class HomeViewModel : ViewModel() {
                     attentionList.add(AttentionCardItem("1", "Check a link you received recently", "No URL scans recorded in the last 7 days", "phishing"))
                 }
 
-                if (!hasQuizRecently) {
+                if (quizResults.none { it.completedAt > sevenDaysAgo }) {
                     attentionList.add(AttentionCardItem("3", "Take this week's quiz", "Test your cybersecurity knowledge and earn points", "quiz"))
                 }
 

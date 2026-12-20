@@ -1,12 +1,14 @@
 package com.example.cybershield.ui.auth
 
 import androidx.lifecycle.ViewModel
-import com.example.cybershield.data.model.QuizResultRecord
+import com.example.cybershield.data.repository.HistoryRepository
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.roundToInt
 
 data class ProfileUiState(
     val isLoading: Boolean = false,
@@ -26,6 +29,8 @@ data class ProfileUiState(
     val totalScans: Int = 0,
     val threatsDetected: Int = 0,
     val quizAverageScore: Int? = null,
+    val quizAttempts: Int = 0,
+    val historyMessage: String? = null,
     val securityScore: Int = 75,
     val rank: String = "Cyber Cadet",
     val securityLevelLabel: String = "Medium",
@@ -40,9 +45,7 @@ class ProfileViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
-    init {
-        loadUserProfileData()
-    }
+    private val history = HistoryRepository()
 
     fun loadUserProfileData() {
         viewModelScope.launch {
@@ -56,33 +59,25 @@ class ProfileViewModel : ViewModel() {
                 val creationTimestamp = user?.metadata?.creationTimestamp ?: System.currentTimeMillis()
                 val memberSinceStr = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(creationTimestamp))
 
-                var scansCount = 0
-                var threatsCount = 0
-                var quizAvg: Int? = null
-
-                val uid = user?.uid
-                if (uid != null) {
-                    val db = FirebaseFirestore.getInstance()
-                    
-                    // Fetch Scans
-                    try {
-                        val scansSnapshot = db.collection("users").document(uid).collection("scans").get().await()
-                        scansCount = scansSnapshot.size()
-                        threatsCount = scansSnapshot.documents.count { doc ->
-                            val res = doc.getString("result") ?: ""
-                            res.equals("Phishing", ignoreCase = true) || res.equals("Dangerous", ignoreCase = true)
-                        }
-                    } catch (_: Exception) {}
-
-                    // Fetch Quiz Results
-                    try {
-                        val quizSnapshot = db.collection("users").document(uid).collection("quizResults").get().await()
-                        val scores = quizSnapshot.toObjects(QuizResultRecord::class.java)
-                        if (scores.isNotEmpty()) {
-                            quizAvg = scores.map { it.scorePercent }.average().toInt()
-                        }
-                    } catch (_: Exception) {}
+                val scanRead = async { history.loadScans() }
+                val quizRead = async { history.loadQuizResults() }
+                val scans = scanRead.await()
+                val quizzes = quizRead.await()
+                val scanList = scans.getOrNull()?.records.orEmpty()
+                val quizList = quizzes.getOrNull()?.records.orEmpty()
+                val scansCount = scanList.size
+                val threatsCount = scanList.count { scan ->
+                    scan.type != "PASSWORD" &&
+                        (scan.result.equals("Phishing", ignoreCase = true) ||
+                            scan.result.equals("Dangerous", ignoreCase = true))
                 }
+                val quizAvg = quizList.takeIf { it.isNotEmpty() }
+                    ?.map { it.scorePercent }?.average()?.roundToInt()
+                val historyMessage = listOfNotNull(
+                    scans.getOrNull()?.syncMessage,
+                    quizzes.getOrNull()?.syncMessage,
+                    if (scans.isFailure || quizzes.isFailure) "Some activity is temporarily unavailable." else null
+                ).distinct().joinToString(" ").ifBlank { null }
 
                 // Calculate Security Score (0-100)
                 val scanPoints = if (scansCount > 0) 25 else 10
@@ -114,11 +109,15 @@ class ProfileViewModel : ViewModel() {
                         totalScans = scansCount,
                         threatsDetected = threatsCount,
                         quizAverageScore = quizAvg,
+                        quizAttempts = quizList.size,
+                        historyMessage = historyMessage,
                         securityScore = securityScore,
                         rank = rank,
                         securityLevelLabel = levelLabel
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
