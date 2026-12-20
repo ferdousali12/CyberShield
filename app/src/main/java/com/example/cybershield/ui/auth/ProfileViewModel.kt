@@ -29,8 +29,6 @@ data class ProfileUiState(
     val totalScans: Int = 0,
     val threatsDetected: Int = 0,
     val quizAverageScore: Int? = null,
-    val quizAttempts: Int = 0,
-    val historyMessage: String? = null,
     val securityScore: Int = 75,
     val rank: String = "Cyber Cadet",
     val securityLevelLabel: String = "Medium",
@@ -73,11 +71,6 @@ class ProfileViewModel : ViewModel() {
                 }
                 val quizAvg = quizList.takeIf { it.isNotEmpty() }
                     ?.map { it.scorePercent }?.average()?.roundToInt()
-                val historyMessage = listOfNotNull(
-                    scans.getOrNull()?.syncMessage,
-                    quizzes.getOrNull()?.syncMessage,
-                    if (scans.isFailure || quizzes.isFailure) "Some activity is temporarily unavailable." else null
-                ).distinct().joinToString(" ").ifBlank { null }
 
                 // Calculate Security Score (0-100)
                 val scanPoints = if (scansCount > 0) 25 else 10
@@ -109,8 +102,6 @@ class ProfileViewModel : ViewModel() {
                         totalScans = scansCount,
                         threatsDetected = threatsCount,
                         quizAverageScore = quizAvg,
-                        quizAttempts = quizList.size,
-                        historyMessage = historyMessage,
                         securityScore = securityScore,
                         rank = rank,
                         securityLevelLabel = levelLabel

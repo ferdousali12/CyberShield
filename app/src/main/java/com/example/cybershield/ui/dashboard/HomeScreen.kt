@@ -195,7 +195,7 @@ fun HomeScreen(
                             onValueChange = { viewModel.updateSmartPaste(it) },
                             placeholder = { Text("Paste something to check", color = TextMuted, fontSize = 14.sp) },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
                             singleLine = true,
                             trailingIcon = {
                                 IconButton(
@@ -245,7 +245,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(54.dp),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = PrimaryAccent,
                                 contentColor = OnAccent
@@ -357,7 +357,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                 contentDescription = null,
-                                tint = PrimaryAccent,
+                                tint = ContentIconColor,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -421,7 +421,7 @@ fun HomeScreen(
                                                     Icon(
                                                         imageVector = Icons.Default.Language,
                                                         contentDescription = null,
-                                                        tint = PrimaryAccent,
+                                                        tint = ContentIconColor,
                                                         modifier = Modifier.size(20.dp)
                                                     )
                                                 }
@@ -491,7 +491,7 @@ fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(22.dp))
+            Icon(imageVector = icon, contentDescription = null, tint = ContentIconColor, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = title,

@@ -5,13 +5,17 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.cybershield.core.util.PasswordAnalyzer
 import com.example.cybershield.data.repository.HistoryRepository
 import com.example.cybershield.data.repository.HistorySave
+import com.example.cybershield.ui.dashboard.SecurityScoreViewModel
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -68,6 +72,15 @@ class PasswordHistoryEmulatorTest {
                 val syncedScores = repository.loadQuizResults().getOrThrow().records
                 assertEquals(2, syncedScores.size)
                 assertEquals(60.0, syncedScores.map { it.scorePercent }.average(), 0.0)
+
+                // The emulator rules intentionally deny the optional score and challenge collections.
+                val checkup = withContext(Dispatchers.Main) { SecurityScoreViewModel() }
+                val score = checkup.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+                assertTrue(score.isPartial)
+                assertEquals(null, score.errorMessage)
+                assertEquals(40, score.overallScore)
+                assertEquals(20, score.categories.first { it.title == "Password Security Checklist" }.earnedPoints)
+
 
                 auth.signOut()
                 auth.signInAnonymously().await()

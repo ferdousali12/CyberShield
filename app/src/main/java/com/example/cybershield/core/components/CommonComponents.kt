@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,7 @@ fun PrimaryButton(
             .fillMaxWidth()
             .height(52.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PrimaryBlue,
             contentColor = OnAccent,
@@ -103,7 +104,7 @@ fun SecondaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
         border = BorderStroke(1.dp, PrimaryBlue),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryBlue)
     ) {
@@ -137,11 +138,13 @@ fun InfoCard(
     description: String,
     modifier: Modifier = Modifier
 ) {
+    val light = IsCyberLightTheme
+    val shape = RoundedCornerShape(if (light) 22.dp else 16.dp)
+    val cardModifier = modifier.fillMaxWidth()
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), RoundedCornerShape(16.dp)),
+        modifier = (if (light) cardModifier.shadow(3.dp, shape, clip = false) else cardModifier)
+            .clip(shape)
+            .border(BorderStroke(1.dp, BorderColor), shape),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
@@ -153,7 +156,7 @@ fun InfoCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = PrimaryBlue,
+                tint = ContentIconColor,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))

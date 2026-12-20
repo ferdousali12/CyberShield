@@ -48,12 +48,12 @@ fun SecurityScoreScreen(
             }
         } else if (uiState.errorMessage != null) {
             CyberCard(borderColor = DangerRed) {
-                Text(text = "Error: ${uiState.errorMessage}", color = DangerRed)
+                Text(text = uiState.errorMessage.orEmpty(), color = DangerRed)
                 Spacer(modifier = Modifier.height(8.dp))
-                CyberButton(text = "RETRY", onClick = { viewModel.loadSecurityScore() })
+                CyberButton(text = "Retry", onClick = { viewModel.loadSecurityScore() })
             }
         } else {
-            val statusColor = when (uiState.category) {
+            val statusColor = if (uiState.isPartial) PrimaryAccent else when (uiState.category) {
                 ScoreCategory.EXCELLENT -> SuccessGreen
                 ScoreCategory.GOOD -> PrimaryBlue
                 ScoreCategory.BASIC -> WarningOrange
@@ -69,7 +69,8 @@ fun SecurityScoreScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "SECURITY RATING: ${uiState.category.label.uppercase()}",
+                            text = if (uiState.isPartial) "POINTS FROM AVAILABLE ACTIVITY"
+                                else "SECURITY RATING: ${uiState.category.label.uppercase()}",
                             fontSize = 11.sp,
                             color = statusColor,
                             fontWeight = FontWeight.Bold
@@ -83,7 +84,9 @@ fun SecurityScoreScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = when (uiState.category) {
+                            text = if (uiState.isPartial) {
+                                "Some cloud activity is unavailable. Showing points from your saved activity."
+                            } else when (uiState.category) {
                                 ScoreCategory.EXCELLENT -> "Excellent security hygiene & awareness."
                                 ScoreCategory.GOOD -> "Good overall posture with minor areas to optimize."
                                 ScoreCategory.BASIC -> "Basic safeguards active. Review recommendations below."
@@ -119,18 +122,18 @@ fun SecurityScoreScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Score Category Reference
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                CategoryBadgeRef("0-39: Needs", ScoreCategory.NEEDS_IMPROVEMENT == uiState.category)
-                CategoryBadgeRef("40-59: Basic", ScoreCategory.BASIC == uiState.category)
-                CategoryBadgeRef("60-79: Good", ScoreCategory.GOOD == uiState.category)
-                CategoryBadgeRef("80-100: Elite", ScoreCategory.EXCELLENT == uiState.category)
+            if (!uiState.isPartial) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    CategoryBadgeRef("0-39: Needs", ScoreCategory.NEEDS_IMPROVEMENT == uiState.category)
+                    CategoryBadgeRef("40-59: Basic", ScoreCategory.BASIC == uiState.category)
+                    CategoryBadgeRef("60-79: Good", ScoreCategory.GOOD == uiState.category)
+                    CategoryBadgeRef("80-100: Elite", ScoreCategory.EXCELLENT == uiState.category)
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = "Category Breakdown",
@@ -247,7 +250,7 @@ fun SecurityScoreScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             CyberOutlinedButton(
-                text = "REFRESH SCORE",
+                text = "Refresh score",
                 icon = Icons.Default.Refresh,
                 onClick = { viewModel.loadSecurityScore() }
             )

@@ -108,7 +108,7 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = PrimaryAccent,
+                            tint = ContentIconColor,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -163,7 +163,7 @@ fun ProfileScreen(
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = OutlineColor)
+                HorizontalDivider(color = BorderColor)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
@@ -171,22 +171,14 @@ fun ProfileScreen(
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     StatItem(value = uiState.totalScans.toString(), label = "Checks", modifier = Modifier.weight(1f))
-                    VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
+                    VerticalDivider(modifier = Modifier.height(30.dp), color = BorderColor)
                     StatItem(value = uiState.threatsDetected.toString(), label = "Flagged threats", modifier = Modifier.weight(1f))
-                    VerticalDivider(modifier = Modifier.height(30.dp), color = OutlineColor)
+                    VerticalDivider(modifier = Modifier.height(30.dp), color = BorderColor)
                     StatItem(
                         value = uiState.quizAverageScore?.let { "$it%" } ?: "—",
                         label = "Quiz average",
                         modifier = Modifier.weight(1f)
                     )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text("Checks include saved link scans and password ratings. Flagged threats are scans marked dangerous.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                val attemptText = if (uiState.quizAttempts == 1) "1 completed quiz" else "${uiState.quizAttempts} completed quizzes"
-                Text(attemptText, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                uiState.historyMessage?.let { message ->
-                    Text(message, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                    TextButton(onClick = viewModel::loadUserProfileData, enabled = !uiState.isLoading) { Text("Retry sync") }
                 }
             }
 
@@ -353,7 +345,7 @@ private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVect
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(20.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = ContentIconColor, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(text = title, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, fontWeight = FontWeight.Medium)
             }
@@ -382,7 +374,7 @@ fun ProfileSwitchRow(title: String, checked: Boolean, icon: ImageVector, onCheck
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(imageVector = icon, contentDescription = null, tint = PrimaryAccent, modifier = Modifier.size(20.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = ContentIconColor, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(text = title, style = MaterialTheme.typography.bodyLarge, color = TextPrimary, fontWeight = FontWeight.Medium)
             }

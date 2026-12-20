@@ -83,7 +83,8 @@ fun CyberShieldNavGraph(
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.surfaceVariant
+                                indicatorColor = if (IsCyberLightTheme) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant
                             )
                         )
                     }
