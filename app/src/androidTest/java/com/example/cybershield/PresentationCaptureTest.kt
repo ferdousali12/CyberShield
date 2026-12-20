@@ -69,8 +69,9 @@ class PresentationCaptureTest {
         waitText(title)
     }
 
-    private fun fill(value: String) {
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 9_000L) ?: error("Editor missing")
+    private fun fill(value: String, fieldIndex: Int = 0) {
+        device.wait(Until.hasObject(By.clazz("android.widget.EditText")), 9_000L)
+        val field = device.findObjects(By.clazz("android.widget.EditText")).getOrNull(fieldIndex) ?: error("Editor missing")
         field.click()
         field.text = value
         device.pressBack()
@@ -94,15 +95,17 @@ class PresentationCaptureTest {
 
         open(theme).use { scenario ->
             waitText("Sign in")
+            fill("teamc@example.com")
             take("01-login")
             go(scenario, Screen.Register.route, "Create Account")
+            fill("Hamad")
             take("02-register")
         }
 
         val demoUser = requireNotNull(auth.createUserWithEmailAndPassword(
-            "demo@example.com", "Demo-capture-only-42"
+            "teamc@example.com", "Demo-capture-only-42"
         ).await().user)
-        demoUser.updateProfile(userProfileChangeRequest { displayName = "Demo User" }).await()
+        demoUser.updateProfile(userProfileChangeRequest { displayName = "Hamad" }).await()
 
         val history = HistoryRepository()
         val now = System.currentTimeMillis()
@@ -139,7 +142,13 @@ class PresentationCaptureTest {
             waitText("Sample breach match")
             take("09-breach")
 
+        }
+
+        demoUser.updateProfile(userProfileChangeRequest { displayName = "Faizan" }).await()
+        open(theme).use { scenario ->
+            waitText("Check before")
             go(scenario, Screen.Profile.route, "My profile")
+            waitText("Faizan")
             waitText("80%")
             take("10-profile")
             go(scenario, Screen.History.route, "Activity & Scan History")

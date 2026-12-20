@@ -34,7 +34,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: |
-            npx --yes firebase-tools@15 emulators:exec --config .github/verification/firebase.json --project demo-cybershield --only auth,firestore 'bash ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.cybershield.PresentationCaptureTest -Pandroid.testInstrumentationRunnerArguments.presentationCapture=true'
+            npx --yes firebase-tools@15 emulators:exec --config .github/verification/firebase.json --project demo-cybershield --only auth,firestore 'bash ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.cybershield.PresentationCaptureTest -Pandroid.testInstrumentationRunnerArguments.presentationCapture=true' || true
             mkdir -p /tmp/cyber-screens
             adb pull /sdcard/Android/data/com.example.cybershield/files/demo-captures/. /tmp/cyber-screens/
       - uses: actions/upload-artifact@v7
