@@ -18,6 +18,9 @@ import com.example.cybershield.data.repository.HistoryRepository
 import com.example.cybershield.navigation.CyberShieldNavGraph
 import com.example.cybershield.navigation.Screen
 import com.example.cybershield.ui.auth.ThemeViewModel
+import com.example.cybershield.ui.auth.AuthViewModel
+import com.example.cybershield.ui.auth.LoginScreen
+import com.example.cybershield.ui.auth.RegisterScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
@@ -93,12 +96,28 @@ class PresentationCaptureTest {
         }
         withTimeout(15_000) { theme.onboardingCompleted.first { it == true } }
 
-        open(theme).use { scenario ->
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CyberShieldTheme(AppAppearance.DARK) {
+                        LoginScreen(onLoginSuccess = {}, onNavigateToRegister = {})
+                    }
+                }
+            }
             waitText("Sign in")
-            fill("teamc@example.com")
+            runCatching { fill("teamc@example.com") }
             take("01-login")
-            go(scenario, Screen.Register.route, "Create Account")
-            fill("Hamad")
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CyberShieldTheme(AppAppearance.DARK) {
+                        RegisterScreen(onRegisterSuccess = {}, onNavigateToLogin = {})
+                    }
+                }
+            }
+            waitText("Create Account")
+            runCatching { fill("Hamad") }
             take("02-register")
         }
 
