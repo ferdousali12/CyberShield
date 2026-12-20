@@ -102,7 +102,7 @@ class PresentationCaptureTest {
             scenario.onActivity { activity ->
                 activity.setContent {
                     CyberShieldTheme(AppAppearance.DARK) {
-                        LoginScreen(onLoginSuccess = {}, onNavigateToRegister = {})
+                        LoginScreen(onLoginSuccess = {}, onNavigateToRegister = {}, authViewModel = androidx.lifecycle.viewmodel.compose.viewModel<AuthViewModel>())
                     }
                 }
             }
@@ -112,7 +112,7 @@ class PresentationCaptureTest {
             scenario.onActivity { activity ->
                 activity.setContent {
                     CyberShieldTheme(AppAppearance.DARK) {
-                        RegisterScreen(onRegisterSuccess = {}, onNavigateToLogin = {})
+                        RegisterScreen(onRegisterSuccess = {}, onNavigateToLogin = {}, authViewModel = androidx.lifecycle.viewmodel.compose.viewModel<AuthViewModel>())
                     }
                 }
             }
