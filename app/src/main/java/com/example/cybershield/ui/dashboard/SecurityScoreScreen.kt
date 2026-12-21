@@ -70,7 +70,7 @@ fun SecurityScoreScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (uiState.isPartial) "POINTS FROM AVAILABLE ACTIVITY"
-                                else "SECURITY RATING: ${uiState.category.label.uppercase()}",
+                                else "CHECKUP RATING: ${uiState.category.label.uppercase()}",
                             fontSize = 11.sp,
                             color = statusColor,
                             fontWeight = FontWeight.Bold
@@ -87,10 +87,10 @@ fun SecurityScoreScreen(
                             text = if (uiState.isPartial) {
                                 "Some cloud activity is unavailable. Showing points from your saved activity."
                             } else when (uiState.category) {
-                                ScoreCategory.EXCELLENT -> "Excellent security hygiene & awareness."
-                                ScoreCategory.GOOD -> "Good overall posture with minor areas to optimize."
-                                ScoreCategory.BASIC -> "Basic safeguards active. Review recommendations below."
-                                ScoreCategory.NEEDS_IMPROVEMENT -> "High exposure detected. Action required."
+                                ScoreCategory.EXCELLENT -> "Your recorded activity earned a high checkup score."
+                                ScoreCategory.GOOD -> "Review the remaining steps to improve your checkup score."
+                                ScoreCategory.BASIC -> "Try the suggested steps below to build your score."
+                                ScoreCategory.NEEDS_IMPROVEMENT -> "Start with the suggestions below to build your score."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary,
