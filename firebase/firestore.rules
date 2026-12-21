@@ -8,7 +8,7 @@ service cloud.firestore {
     function isPasswordRating(data) {
       return data.keys().hasOnly(['type', 'result', 'scannedAt'])
         && data.type == 'PASSWORD'
-        && data.result is string
+        && data.result in ['Very Weak', 'Weak', 'Medium', 'Strong', 'Very Strong']
         && data.scannedAt is int;
     }
 

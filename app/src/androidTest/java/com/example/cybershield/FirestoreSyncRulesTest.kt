@@ -108,7 +108,13 @@ class FirestoreSyncRulesTest {
                     "target" to "must not be stored"
                 ))
             }
-            report("Password history validation", rejectsExtraPasswordField, rejectsExtraPasswordField == "PERMISSION_DENIED")
+            val rejectsPlaintextInResult = permission {
+                home.collection("scans").document("invalid-rating").set(mapOf(
+                    "type" to "PASSWORD", "result" to "must not be stored", "scannedAt" to 10L
+                ))
+            }
+            report("Password history validation", "$rejectsExtraPasswordField, $rejectsPlaintextInResult",
+                rejectsExtraPasswordField == "PERMISSION_DENIED" && rejectsPlaintextInResult == "PERMISSION_DENIED")
             val checkup = withContext(Dispatchers.Main) { SecurityScoreViewModel() }
             val score = bounded { checkup.uiState.first { !it.isLoading && (it.categories.isNotEmpty() || it.errorMessage != null) } }
             report("Continue Checkup", "points=${score.overallScore}, categories=${score.categories.size}, " +
