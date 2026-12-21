@@ -288,7 +288,7 @@ fun HomeScreen(
                             ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
                         }
                         Box(modifier = Modifier.weight(1f)) {
-                            ShortcutCard(title = "Breach example", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                            ShortcutCard(title = "Breach demo", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
                         }
                     }
                 }
@@ -301,46 +301,18 @@ fun HomeScreen(
                     enter = fadeIn(tween(400, delayMillis = 200)) + slideInVertically(tween(400, delayMillis = 200)) { 20 }
                 ) {
                     CyberCard(modifier = Modifier.clickable { onNavigateToSecurityScore() }) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Your security checkup",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "3 of 5 complete",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary,
-                                    fontSize = 13.sp
-                                )
-                            }
-                            Text(
-                                text = "60%",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryAccent
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        LinearProgressIndicator(
-                            progress = { 0.60f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = PrimaryAccent,
-                            trackColor = CardSurfaceVariant
+                        Text(
+                            text = "Your security checkup",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
                         )
-
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "See how your saved activity contributes to your score.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Row(

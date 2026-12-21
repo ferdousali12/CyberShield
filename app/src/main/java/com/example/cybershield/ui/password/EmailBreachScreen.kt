@@ -13,10 +13,12 @@ import androidx.compose.ui.unit.dp
 import com.example.cybershield.core.components.CyberCard
 import com.example.cybershield.core.components.CyberTopBar
 import com.example.cybershield.core.components.PrimaryButton
+import com.example.cybershield.core.theme.WarningOrange
 
 internal enum class DemoBreachResult { INVALID, SIMULATED_MATCH, NO_SAMPLE_MATCH }
 
 private const val sampleBreachAddress = "alex@example.com"
+private const val sampleNoMatchAddress = "sam@example.com"
 
 internal fun checkDemoBreach(input: String): DemoBreachResult {
     val email = input.trim()
@@ -34,6 +36,12 @@ fun EmailBreachScreen(onBackClick: () -> Unit) {
     var result by remember { mutableStateOf<DemoBreachResult?>(null) }
     val focus = LocalFocusManager.current
 
+    fun checkAddress(address: String) {
+        focus.clearFocus()
+        email = address
+        result = checkDemoBreach(address)
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().imePadding()
             .verticalScroll(rememberScrollState()).padding(16.dp),
@@ -41,12 +49,34 @@ fun EmailBreachScreen(onBackClick: () -> Unit) {
     ) {
         CyberTopBar(title = "Email breach demo", onBackClick = onBackClick)
         CyberCard {
-            Text("Check a fictional email address", style = MaterialTheme.typography.titleMedium)
-            Text("This demo uses sample records on your device. Try alex@example.com for a match or sam@example.com for no match.")
+            Text("Practice responding to a breach", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text("Try a fictional address. This demo runs on your device using sample records.")
             Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { checkAddress(sampleBreachAddress) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Try a match")
+                }
+                OutlinedButton(
+                    onClick = { checkAddress(sampleNoMatchAddress) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Try no match")
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it; result = null },
+                onValueChange = {
+                    email = it
+                    result = null
+                },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Demo email address") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -54,20 +84,27 @@ fun EmailBreachScreen(onBackClick: () -> Unit) {
                 isError = result == DemoBreachResult.INVALID,
                 supportingText = { if (result == DemoBreachResult.INVALID) Text("Enter an address like alex@example.com.") }
             )
-            TextButton(onClick = { email = sampleBreachAddress; result = null }) { Text("Use sample email") }
-            PrimaryButton(text = "Check sample data", enabled = email.isNotBlank(), onClick = {
-                focus.clearFocus()
-                result = checkDemoBreach(email)
-            })
+            Spacer(modifier = Modifier.height(8.dp))
+            PrimaryButton(
+                text = "Check sample data",
+                enabled = email.isNotBlank(),
+                onClick = { checkAddress(email) }
+            )
         }
         when (result) {
-            DemoBreachResult.SIMULATED_MATCH -> CyberCard {
+            DemoBreachResult.SIMULATED_MATCH -> CyberCard(borderColor = WarningOrange) {
                 Text("Sample breach match", style = MaterialTheme.typography.titleMedium)
-                Text("The fictional report lists this address in a sample forum breach. In a real incident, change reused passwords and enable two-step verification.")
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("This address appears in a fictional forum breach.")
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("What to do in a real breach", style = MaterialTheme.typography.titleSmall)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Change the exposed password and any accounts where you reused it. Enable two-step verification.")
             }
             DemoBreachResult.NO_SAMPLE_MATCH -> CyberCard {
                 Text("No match in the sample data", style = MaterialTheme.typography.titleMedium)
-                Text("This result only covers the fictional records in this demo.")
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("This address is absent from the fictional records. This sample result cannot tell you if a real account was exposed.")
             }
             DemoBreachResult.INVALID, null -> Unit
         }
