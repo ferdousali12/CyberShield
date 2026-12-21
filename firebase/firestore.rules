@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isPasswordRating(data) {
+      return data.keys().hasOnly(['type', 'result', 'scannedAt'])
+        && data.type == 'PASSWORD'
+        && data.result in ['Very Weak', 'Weak', 'Medium', 'Strong', 'Very Strong']
+        && data.scannedAt is int;
+    }
+
+    function isUrlScan(data) {
+      return data.keys().hasOnly(['type', 'target', 'result', 'source', 'scannedAt'])
+        && data.type == 'URL'
+        && data.target is string
+        && data.result is string
+        && data.source is string
+        && data.scannedAt is int;
+    }
+
+    function isQuizAttempt(data) {
+      return data.keys().hasOnly(['score', 'totalQuestions', 'completedAt'])
+        && data.score is int
+        && data.totalQuestions is int
+        && data.totalQuestions > 0
+        && data.score >= 0
+        && data.score <= data.totalQuestions
+        && data.completedAt is int;
+    }
+
+    match /users/{uid}/scans/{scanId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && (isPasswordRating(request.resource.data) || isUrlScan(request.resource.data));
+    }
+
+    match /users/{uid}/quizResults/{attemptId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isQuizAttempt(request.resource.data);
+    }
+
+    match /users/{uid}/securityScore/profile {
+      allow get: if isOwner(uid);
+    }
+
+    match /users/{uid}/dailyChallenges/{challengeId} {
+      allow read: if isOwner(uid);
+    }
+  }
+}
