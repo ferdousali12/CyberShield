@@ -77,7 +77,7 @@ fun HomeScreen(
                 .background(AppBackground)
                 .padding(innerPadding)
                 .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (isOffline) {
                 item {
@@ -104,70 +104,29 @@ fun HomeScreen(
                 }
             }
 
-            // Top Bar: Logo + CyberShield + Notification Bell
             item {
-                Spacer(modifier = Modifier.height(12.dp))
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -20 }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    CyberShieldBrandMark(modifier = Modifier.size(48.dp))
+                    Text(
+                        text = "CyberShield",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    IconButton(
+                        onClick = { viewModel.setSnackbarMessage("No new notifications") },
+                        modifier = Modifier.size(48.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CyberShieldLogo(modifier = Modifier.size(36.dp))
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = "CyberShield",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                color = TextPrimary,
-                                fontSize = 22.sp
-                            )
-                        }
-                        IconButton(
-                            onClick = { viewModel.setSnackbarMessage("No new notifications") },
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(CardSurface)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
-                                tint = TextSecondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Greeting & Hero Header: "Check before you click."
-            item {
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 50)) + slideInVertically(tween(400, delayMillis = 50)) { 20 }
-                ) {
-                    Column {
-                        Text(
-                            text = "Hi, ${uiState.userName}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            fontSize = 14.sp
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
+                            tint = TextSecondary
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Check before you click",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 36.sp,
-                                lineHeight = 40.sp
-                            ),
-                            color = TextPrimary
-                        )
-
                     }
                 }
             }
@@ -178,14 +137,20 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 100)) + slideInVertically(tween(400, delayMillis = 100)) { 20 }
                 ) {
-                    ToolCard {
+                    ToolCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         Text(
                             text = "Check a link or message",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineMedium,
                             color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Paste what you received to review it before opening.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
                         OutlinedTextField(
                             value = uiState.smartPasteText,
                             onValueChange = { viewModel.updateSmartPaste(it) },
@@ -209,8 +174,8 @@ fun HomeScreen(
                                 }
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = CardSurfaceVariant,
-                                unfocusedContainerColor = CardSurfaceVariant,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                                 focusedBorderColor = PrimaryAccent,
                                 unfocusedBorderColor = OutlineColor,
                                 focusedTextColor = TextPrimary,
@@ -284,7 +249,7 @@ fun HomeScreen(
                             ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
                         }
                         Box(modifier = Modifier.weight(1f)) {
-                            ShortcutCard(title = "Breach example", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                            ShortcutCard(title = "Email breach demo", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
                         }
                     }
                 }
