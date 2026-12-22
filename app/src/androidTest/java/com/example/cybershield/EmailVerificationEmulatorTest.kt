@@ -39,7 +39,7 @@ class EmailVerificationEmulatorTest {
         )
         val auth = FirebaseAuth.getInstance().apply { useEmulator("10.0.2.2", 9099) }
         val repo = AuthRepository()
-        val email = "verify-${UUID.randomUUID()}@example.test"
+        val email = "verify-${UUID.randomUUID()}@example.com"
         val password = "emulator-only-password"
         val registered = AtomicInteger()
         val home = AtomicInteger()
@@ -49,23 +49,32 @@ class EmailVerificationEmulatorTest {
                 withContext(Dispatchers.Main) {
                     viewModel.register("Inbox test", email, password, password) { registered.incrementAndGet() }
                 }
-                viewModel.uiState.first { it.verificationMessage != null }
-                assertEquals(1, registered.get())
+                val registration = viewModel.uiState.first { !it.isLoading &&
+                    (it.verificationMessage != null || it.errorMessage != null || it.emailError != null) }
+                assertNull("Registration failed: ${registration.errorMessage ?: registration.emailError}", registration.errorMessage ?: registration.emailError)
+                withContext(Dispatchers.Main) { assertEquals(1, registered.get()) }
                 assertFalse(viewModel.uiState.value.isAuthenticated)
                 assertNull(auth.currentUser)
 
                 withContext(Dispatchers.Main) { viewModel.login(email, password) { home.incrementAndGet() } }
-                viewModel.uiState.first { it.offerResend && it.errorMessage != null }
+                val rejected = viewModel.uiState.first { !it.isLoading &&
+                    (it.errorMessage != null || it.emailError != null || it.isAuthenticated) }
+                assertTrue("Expected verification gate. Received: ${rejected.errorMessage ?: rejected.emailError}", rejected.offerResend)
                 assertEquals(0, home.get())
                 assertNull(auth.currentUser)
 
                 withContext(Dispatchers.Main) { viewModel.resendVerification(email, password) }
-                viewModel.uiState.first { !it.isLoading && it.verificationMessage?.startsWith("Verification email sent") == true }
+                val resent = viewModel.uiState.first { !it.isLoading &&
+                    (it.verificationMessage != null || it.errorMessage != null || it.emailError != null) }
+                assertTrue("Resend failed: ${resent.errorMessage ?: resent.emailError}",
+                    resent.verificationMessage?.startsWith("Verification email sent") == true)
                 assertNull(auth.currentUser)
 
                 auth.applyActionCode(verificationCode(project, email)).await()
                 withContext(Dispatchers.Main) { viewModel.login(email, password) { home.incrementAndGet() } }
-                viewModel.uiState.first { it.isAuthenticated }
+                val login = viewModel.uiState.first { !it.isLoading &&
+                    (it.isAuthenticated || it.errorMessage != null || it.emailError != null) }
+                assertTrue("Verified sign-in failed: ${login.errorMessage ?: login.emailError}", login.isAuthenticated)
                 withContext(Dispatchers.Main) { assertEquals(1, home.get()) }
                 assertTrue(auth.currentUser?.isEmailVerified == true)
             }
