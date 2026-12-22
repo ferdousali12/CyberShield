@@ -215,43 +215,21 @@ fun MessageScamScreen(
                 else -> "MESSAGE APPEARS LOW RISK"
             }
 
-            CyberCard(borderColor = color) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = if (result.threat == CyberStatus.SAFE) Icons.Default.Security else Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = color,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Risk Score: ${result.score}/100",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-                    CyberBadge(status = result.threat, label = result.threat.name)
-                }
-
+            ToolCard {
+                ToolResultHeader(
+                    title = when (result.threat) {
+                        CyberStatus.DANGER -> "High-risk scam indicators"
+                        CyberStatus.WARNING -> "Suspicious message"
+                        else -> "Message appears low risk"
+                    },
+                    riskScore = result.score,
+                    icon = if (result.threat == CyberStatus.SAFE) Icons.Default.Security else Icons.Default.Warning,
+                    accent = color
+                )
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(text = "Detection Findings & Indicators:", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Why this result", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 result.findings.forEach { finding ->
@@ -263,48 +241,29 @@ fun MessageScamScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Disclaimer
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = "⚠️ Disclaimer: Heuristic analysis cannot guarantee 100% safety. Never share OTPs, passwords, or personal funds based on unsolicited text messages.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
+                ToolResultNote("Never send money, passwords, or verification codes in response to an unsolicited message.")
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        CyberButton(
-                            text = "SHARE RESULT",
-                            icon = Icons.Default.Share,
-                            onClick = {
-                                val sendIntent = Intent().apply {
-                                    action = Intent.ACTION_SEND
-                                    putExtra(Intent.EXTRA_TEXT, "CyberShield Scam Analysis:\nRisk Score: ${result.score}/100\nStatus: $titleText\nFindings:\n" + result.findings.joinToString("\n"))
-                                    type = "text/plain"
-                                }
-                                val shareIntent = Intent.createChooser(sendIntent, null)
-                                context.startActivity(shareIntent)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CyberButton(
+                        text = "Share result",
+                        icon = Icons.Default.Share,
+                        onClick = {
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_TEXT, "CyberShield Scam Analysis:\nRisk Score: ${result.score}/100\nStatus: $titleText\nFindings:\n" + result.findings.joinToString("\n"))
+                                type = "text/plain"
                             }
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        CyberOutlinedButton(
-                            text = "SCAN ANOTHER",
-                            icon = Icons.Default.Refresh,
-                            onClick = { scanResult = null; messageInput = "" }
-                        )
-                    }
+                            val shareIntent = Intent.createChooser(sendIntent, null)
+                            context.startActivity(shareIntent)
+                        }
+                    )
+                    CyberOutlinedButton(
+                        text = "Scan another",
+                        icon = Icons.Default.Refresh,
+                        onClick = { scanResult = null; messageInput = "" }
+                    )
                 }
             }
         }

@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -157,7 +159,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Check before\nyou click.",
+                            text = "Check before you click",
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 36.sp,
@@ -165,13 +167,7 @@ fun HomeScreen(
                             ),
                             color = TextPrimary
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "A little check. More peace of mind.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            fontSize = 14.sp
-                        )
+
                     }
                 }
             }
@@ -182,18 +178,18 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 100)) + slideInVertically(tween(400, delayMillis = 100)) { 20 }
                 ) {
-                    CyberCard {
+                    ToolCard {
                         Text(
-                            text = "Link or message",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary,
+                            text = "Check a link or message",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
                             value = uiState.smartPasteText,
                             onValueChange = { viewModel.updateSmartPaste(it) },
-                            placeholder = { Text("Paste something to check", color = TextMuted, fontSize = 14.sp) },
+                            placeholder = { Text("Paste a link or message", color = TextMuted) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
                             singleLine = true,
@@ -244,8 +240,8 @@ fun HomeScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp),
-                            shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
+                                .heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = PrimaryAccent,
                                 contentColor = OnAccent
@@ -300,49 +296,15 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 200)) + slideInVertically(tween(400, delayMillis = 200)) { 20 }
                 ) {
-                    CyberCard(modifier = Modifier.clickable { onNavigateToSecurityScore() }) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Your security checkup",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "3 of 5 complete",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary,
-                                    fontSize = 13.sp
-                                )
-                            }
-                            Text(
-                                text = "60%",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryAccent
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        LinearProgressIndicator(
-                            progress = { 0.60f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = PrimaryAccent,
-                            trackColor = CardSurfaceVariant
+                    ToolCard(modifier = Modifier.clickable(onClick = onNavigateToSecurityScore)) {
+                        Text("Your security checkup", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            "See how saved activity contributes to your score.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
+                        Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -474,20 +436,18 @@ fun HomeScreen(
 
 @Composable
 fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(84.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, OutlineColor, RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = CardSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = CardSurface
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
+                .fillMaxWidth()
+                .heightIn(min = 84.dp)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -498,8 +458,7 @@ fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = TextPrimary,
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                maxLines = 1
+                textAlign = TextAlign.Center
             )
         }
     }

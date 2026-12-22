@@ -2,6 +2,10 @@ package com.example.cybershield.ui.password
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Tab
@@ -14,10 +18,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cybershield.core.components.CyberButton
 import com.example.cybershield.core.components.CyberTopBar
+import com.example.cybershield.core.components.ToolResultNote
 import com.example.cybershield.core.theme.AppBackground
 
 @Composable
@@ -31,9 +37,27 @@ fun PasswordToolsScreen(
     ) {
         CyberTopBar(title = "Password tools", onBackClick = onBackClick)
         Spacer(modifier = Modifier.height(12.dp))
-        TabRow(selectedTabIndex = selectedTab) {
-            Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Strength checker") })
-            Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("Generator") })
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            TabRow(
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)),
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                divider = {}
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Strength checker") }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Generator") }
+                )
+            }
         }
         Box(modifier = Modifier.weight(1f).padding(top = 12.dp)) {
             if (selectedTab == 0) PasswordCheckerContent() else PasswordGeneratorContent()
@@ -50,6 +74,7 @@ private fun PasswordCheckerContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
     ) {
         PasswordCheckerComponent(
@@ -72,7 +97,7 @@ private fun PasswordCheckerContent(
         )
         uiState.strengthSaveMessage?.let { message ->
             Spacer(modifier = Modifier.height(8.dp))
-            Text(message)
+            ToolResultNote(message)
         }
     }
 }
