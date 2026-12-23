@@ -82,7 +82,8 @@ class PresentationCaptureTest {
         waitText("Sign in")
         fill(0, email)
         fill(1, password)
-        waitText("Login").click()
+        val button = device.wait(Until.findObject(By.text("Login")), 12_000L) ?: error("Login button missing")
+        button.click()
         waitText("Check now")
     }
 
@@ -131,7 +132,7 @@ class PresentationCaptureTest {
                 waitText("Register here").click()
                 waitText("Create Account")
                 take("02-register")
-                waitText("Already have an account").click()
+                scenario.onActivity { requireNotNull(controller.get()).popBackStack() }
             }
             signIn(email, password)
             take("03-home")

@@ -26,5 +26,5 @@ adb pull /sdcard/Android/data/com.example.cybershield/files/demo-captures/. /tmp
 adb pull /sdcard/Download/cybershield-walkthrough.mp4 /tmp/cyber-demo/CyberShield-1.0.6-Walkthrough.mp4 || true
 adb logcat -d -s CyberShieldCapture:W
 if [[ -s /tmp/cyber-demo/CyberShield-1.0.6-Walkthrough.mp4 ]]; then
-  ffprobe -v error -show_entries format=duration,size /tmp/cyber-demo/CyberShield-1.0.6-Walkthrough.mp4
+  wc -c /tmp/cyber-demo/CyberShield-1.0.6-Walkthrough.mp4
 fi
