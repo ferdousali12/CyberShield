@@ -2,6 +2,9 @@
 set -euo pipefail
 adb install app/build/outputs/apk/debug/app-debug.apk
 adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell wm size 720x1440
+adb shell wm density 360
+adb shell pm set-permission-flags com.example.cybershield android.permission.CAMERA user-set user-fixed || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
 adb shell rm -f /sdcard/Download/cybershield-record-ready /sdcard/Download/cybershield-walkthrough.mp4

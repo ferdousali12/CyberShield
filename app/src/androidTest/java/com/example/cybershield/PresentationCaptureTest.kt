@@ -143,10 +143,14 @@ class PresentationCaptureTest {
                 take("04-link")
             }
             section("QR") {
-                go(scenario, Screen.QrScanner.route, "QR scanner")
+                scenario.onActivity { requireNotNull(controller.get()).navigate(Screen.QrScanner.route) }
+                device.wait(Until.findObject(By.text("Don’t allow")), 1700L)?.click()
+                waitText("QR scanner")
                 waitText("Enter QR content")
                 fill(0, "https://example.com")
                 waitText("Check content").click()
+                device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4,
+                    device.displayWidth / 2, device.displayHeight / 3, 22)
                 waitText("QR link")
                 take("05-qr")
             }
