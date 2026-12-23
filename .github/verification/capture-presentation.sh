@@ -2,14 +2,12 @@
 set -euo pipefail
 adb install app/build/outputs/apk/debug/app-debug.apk
 adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell wm size 720x1440
-adb shell wm density 360
 adb shell pm set-permission-flags com.example.cybershield android.permission.CAMERA user-set user-fixed || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
 adb shell rm -f /sdcard/Download/cybershield-record-ready /sdcard/Download/cybershield-walkthrough.mp4
 mkdir -p /tmp/cyber-demo
-npx --yes firebase-tools@15 emulators:exec --config .github/verification/firebase.json --project demo-cybershield --only auth,firestore 'adb shell am instrument -w -e class com.example.cybershield.PresentationCaptureTest -e presentationCapture true com.example.cybershield.test/androidx.test.runner.AndroidJUnitRunner' &
+npx --yes firebase-tools@15 emulators:exec --config firebase/firebase.json --project demo-cybershield --only auth,firestore 'adb shell am instrument -w -e class com.example.cybershield.PresentationCaptureTest -e presentationCapture true com.example.cybershield.test/androidx.test.runner.AndroidJUnitRunner' &
 test_pid=$!
 for i in $(seq 1 100); do
   if adb shell test -f /sdcard/Download/cybershield-record-ready; then

@@ -30,13 +30,13 @@ jobs:
           sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' settings.gradle.kts
           mkdir -p app/src/debug
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true" /></manifest>' > app/src/debug/AndroidManifest.xml
-          bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           script: |
+            bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
             bash .github/verification/capture-presentation.sh
       - uses: actions/upload-artifact@v7
         if: always()

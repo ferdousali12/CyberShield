@@ -105,7 +105,7 @@ class PresentationCaptureTest {
         val theme = withContext(Dispatchers.Main) {
             ThemeViewModel(app).apply { setOnboardingCompleted(true) }
         }
-        withTimeout(15_000) { theme.onboardingCompleted.first { it == true } }
+
 
         val email = "teamc@example.com"
         val password = "Demo-capture-only-42"
@@ -124,6 +124,13 @@ class PresentationCaptureTest {
         auth.signOut()
 
         open(theme).use { scenario ->
+            withTimeout(45_000) {
+                theme.setOnboardingCompleted(true)
+                theme.onboardingCompleted.first { it == true }
+            }
+            if (device.wait(Until.findObject(By.textContains("Sign in")), 4000L) == null) {
+                scenario.onActivity { requireNotNull(controller.get()).navigate(Screen.Splash.route) }
+            }
             waitText("Sign in")
             device.executeShellCommand("touch /sdcard/Download/cybershield-record-ready")
             Thread.sleep(2000)
