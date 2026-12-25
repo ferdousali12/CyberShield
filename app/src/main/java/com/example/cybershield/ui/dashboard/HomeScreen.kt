@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -249,7 +248,7 @@ fun HomeScreen(
                             ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
                         }
                         Box(modifier = Modifier.weight(1f)) {
-                            ShortcutCard(title = "Email breach demo", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                            ShortcutCard(title = "Breach demo", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
                         }
                     }
                 }
@@ -261,31 +260,25 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 200)) + slideInVertically(tween(400, delayMillis = 200)) { 20 }
                 ) {
-                    ToolCard(modifier = Modifier.clickable(onClick = onNavigateToSecurityScore)) {
-                        Text("Your security checkup", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            "See how saved activity contributes to your score.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Surface(
+                        onClick = onNavigateToSecurityScore,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Continue checkup",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryAccent
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Security checkup", style = MaterialTheme.typography.titleMedium)
+                                Text("Review your saved activity", style = MaterialTheme.typography.bodyMedium)
+                            }
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = ContentIconColor,
-                                modifier = Modifier.size(20.dp)
+                                contentDescription = null
                             )
                         }
                     }
@@ -405,13 +398,12 @@ fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        color = CardSurface
+        color = AppBackground
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 84.dp)
+                .heightIn(min = 64.dp)
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center

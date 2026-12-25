@@ -53,9 +53,14 @@ internal fun ToolResultHeader(
             Text(title, style = MaterialTheme.typography.titleLarge)
             if (riskScore != null) {
                 Text(
-                    text = "Risk score: $riskScore/100",
+                    text = "Risk score",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "$riskScore / 100",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -72,6 +77,19 @@ internal fun ToolResultNote(text: String) {
         Text(
             text = text,
             modifier = Modifier.padding(12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+internal fun ToolNextStep(text: String) {
+    ToolCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Text("What to do next", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

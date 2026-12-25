@@ -299,6 +299,11 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                     )
                     Text(payload, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
 
+                    if (isWebLink) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        ToolResultNote("Check the address before opening the link.")
+                    }
+
                     if (result != null && result.reasons.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("Why this result", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
@@ -310,11 +315,6 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                                 color = TextSecondary
                             )
                         }
-                    }
-
-                    if (isWebLink) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        ToolResultNote("Check the address before opening the link.")
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))

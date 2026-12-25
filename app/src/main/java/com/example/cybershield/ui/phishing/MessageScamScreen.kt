@@ -227,6 +227,8 @@ fun MessageScamScreen(
                     accent = color
                 )
                 Spacer(modifier = Modifier.height(16.dp))
+                ToolResultNote("Never send money, passwords, or verification codes in response to an unsolicited message.")
+                Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(12.dp))
                 Text("Why this result", style = MaterialTheme.typography.titleMedium)
@@ -240,10 +242,6 @@ fun MessageScamScreen(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-
-                ToolResultNote("Never send money, passwords, or verification codes in response to an unsolicited message.")
-
-                Spacer(modifier = Modifier.height(20.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CyberButton(

@@ -127,13 +127,15 @@ fun ProfileScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Activity", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                ToolCard {
-                    ProfileMetric("Checks", uiState.totalScans.toString())
-                    HorizontalDivider(color = BorderColor)
-                    ProfileMetric("Flagged threats", uiState.threatsDetected.toString())
-                    HorizontalDivider(color = BorderColor)
-                    ProfileMetric("Quiz average", uiState.quizAverageScore?.let { "$it%" } ?: "—")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ProfileMetric("Checks", uiState.totalScans.toString(), Modifier.weight(1f))
+                    ProfileMetric("Flagged threats", uiState.threatsDetected.toString(), Modifier.weight(1f))
+                    ProfileMetric("Quiz average", uiState.quizAverageScore?.let { "$it%" } ?: "—", Modifier.weight(1f))
                 }
+                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = onOpenHistory)
             }
 
             // Section: Preferences
@@ -165,7 +167,16 @@ fun ProfileScreen(
                         themeViewModel.setDailyTipsEnabled(false, context)
                     }
                 }
-                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = onOpenHistory)
+            }
+
+            ToolCard {
+                Text("About CyberShield", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Version ${BuildConfig.VERSION_NAME}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
             }
 
             // Sign out button
@@ -186,16 +197,6 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "Sign out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
-            }
-
-            ToolCard {
-                Text("About CyberShield", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Version ${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -265,20 +266,30 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileMetric(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun ProfileMetric(label: String, value: String, modifier: Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Text(value, style = MaterialTheme.typography.titleMedium, color = PrimaryAccent)
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(value, style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }
 
 @Composable
 private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVector, onClick: (() -> Unit)? = null) {
-    CyberCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
+    ToolCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -307,7 +318,7 @@ private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVect
 
 @Composable
 fun ProfileSwitchRow(title: String, checked: Boolean, icon: ImageVector, onCheckedChange: (Boolean) -> Unit) {
-    CyberCard {
+    ToolCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

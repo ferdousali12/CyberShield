@@ -45,9 +45,66 @@ fun PhishingScanScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        CyberTopBar(title = "Phishing & URL Scanner")
+        CyberTopBar(title = if (uiState.scanResult == null) "Phishing & URL Scanner" else "Scan result")
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Scan Results Section
+        uiState.scanResult?.let { result ->
+            val (statusColor, titleText) = when (result.threatLevel) {
+                ThreatLevel.SAFE -> SuccessGreen to "URL appears low risk"
+                ThreatLevel.SUSPICIOUS -> WarningOrange to "Suspicious URL"
+                ThreatLevel.DANGEROUS -> DangerRed to "High-risk phishing threat"
+            }
+
+            ToolCard {
+                ToolResultHeader(
+                    title = titleText,
+                    riskScore = result.riskScore,
+                    icon = if (result.threatLevel == ThreatLevel.SAFE) Icons.Default.Security else Icons.Default.Warning,
+                    accent = statusColor
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Scanned address", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = result.url,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+            ToolNextStep("Verify the address before entering personal information. A low risk result cannot guarantee a safe website.")
+
+            Spacer(modifier = Modifier.height(10.dp))
+            ToolCard {
+                Text("Why this result", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                result.reasons.forEach { reason ->
+                    Row(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text(text = "• ", color = statusColor, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = reason,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            CyberOutlinedButton(
+                text = "Scan another URL",
+                icon = Icons.Default.Refresh,
+                onClick = { viewModel.resetScan() }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // Scanner Input Card
         ToolCard {
@@ -114,61 +171,5 @@ fun PhishingScanScreen(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        // Scan Results Section
-        uiState.scanResult?.let { result ->
-            val (statusColor, titleText) = when (result.threatLevel) {
-                ThreatLevel.SAFE -> SuccessGreen to "URL appears low risk"
-                ThreatLevel.SUSPICIOUS -> WarningOrange to "Suspicious URL"
-                ThreatLevel.DANGEROUS -> DangerRed to "High-risk phishing threat"
-            }
-
-            ToolCard {
-                ToolResultHeader(
-                    title = titleText,
-                    riskScore = result.riskScore,
-                    icon = if (result.threatLevel == ThreatLevel.SAFE) Icons.Default.Security else Icons.Default.Warning,
-                    accent = statusColor
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text("Scanned address", style = MaterialTheme.typography.labelLarge)
-                Text(
-                    text = result.url,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(modifier = Modifier.height(12.dp))
-                Text("Why this result", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                result.reasons.forEach { reason ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text(text = "• ", color = statusColor, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = reason,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                ToolResultNote("Verify the address before entering personal information. A low risk result cannot guarantee a safe website.")
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                CyberOutlinedButton(
-                    text = "Scan another URL",
-                    icon = Icons.Default.Refresh,
-                    onClick = { viewModel.resetScan() }
-                )
-            }
-        }
     }
 }
