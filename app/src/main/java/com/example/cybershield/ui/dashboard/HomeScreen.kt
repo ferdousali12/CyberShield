@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -75,7 +76,7 @@ fun HomeScreen(
                 .background(AppBackground)
                 .padding(innerPadding)
                 .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (isOffline) {
                 item {
@@ -102,75 +103,28 @@ fun HomeScreen(
                 }
             }
 
-            // Top Bar: Logo + CyberShield + Notification Bell
             item {
-                Spacer(modifier = Modifier.height(12.dp))
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -20 }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    CyberShieldBrandMark(modifier = Modifier.size(48.dp))
+                    Text(
+                        text = "CyberShield",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    IconButton(
+                        onClick = { viewModel.setSnackbarMessage("No new notifications") },
+                        modifier = Modifier.size(48.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CyberShieldLogo(modifier = Modifier.size(36.dp))
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = "CyberShield",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                color = TextPrimary,
-                                fontSize = 22.sp
-                            )
-                        }
-                        IconButton(
-                            onClick = { viewModel.setSnackbarMessage("No new notifications") },
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(CardSurface)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
-                                tint = TextSecondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Greeting & Hero Header: "Check before you click."
-            item {
-                AnimatedVisibility(
-                    visible = isVisible,
-                    enter = fadeIn(tween(400, delayMillis = 50)) + slideInVertically(tween(400, delayMillis = 50)) { 20 }
-                ) {
-                    Column {
-                        Text(
-                            text = "Hi, ${uiState.userName}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            fontSize = 14.sp
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Check before\nyou click.",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 36.sp,
-                                lineHeight = 40.sp
-                            ),
-                            color = TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "A little check. More peace of mind.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            fontSize = 14.sp
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
+                            tint = TextSecondary
                         )
                     }
                 }
@@ -182,18 +136,24 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 100)) + slideInVertically(tween(400, delayMillis = 100)) { 20 }
                 ) {
-                    CyberCard {
+                    ToolCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         Text(
-                            text = "Link or message",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary,
+                            text = "Check a link or message",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Paste what you received to review it before opening.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
                         OutlinedTextField(
                             value = uiState.smartPasteText,
                             onValueChange = { viewModel.updateSmartPaste(it) },
-                            placeholder = { Text("Paste something to check", color = TextMuted, fontSize = 14.sp) },
+                            placeholder = { Text("Paste a link or message", color = TextMuted) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
                             singleLine = true,
@@ -213,8 +173,8 @@ fun HomeScreen(
                                 }
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = CardSurfaceVariant,
-                                unfocusedContainerColor = CardSurfaceVariant,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                                 focusedBorderColor = PrimaryAccent,
                                 unfocusedBorderColor = OutlineColor,
                                 focusedTextColor = TextPrimary,
@@ -244,8 +204,8 @@ fun HomeScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp),
-                            shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
+                                .heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = PrimaryAccent,
                                 contentColor = OnAccent
@@ -288,7 +248,7 @@ fun HomeScreen(
                             ShortcutCard(title = "Passwords", icon = Icons.Default.Lock, onClick = onNavigateToPasswordChecker)
                         }
                         Box(modifier = Modifier.weight(1f)) {
-                            ShortcutCard(title = "Breach example", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
+                            ShortcutCard(title = "Breach demo", icon = Icons.Default.MarkEmailRead, onClick = onNavigateToEmailBreach)
                         }
                     }
                 }
@@ -300,65 +260,25 @@ fun HomeScreen(
                     visible = isVisible,
                     enter = fadeIn(tween(400, delayMillis = 200)) + slideInVertically(tween(400, delayMillis = 200)) { 20 }
                 ) {
-                    CyberCard(modifier = Modifier.clickable { onNavigateToSecurityScore() }) {
+                    Surface(
+                        onClick = onNavigateToSecurityScore,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
-                                Text(
-                                    text = "Your security checkup",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "3 of 5 complete",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary,
-                                    fontSize = 13.sp
-                                )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Security checkup", style = MaterialTheme.typography.titleMedium)
+                                Text("Review your saved activity", style = MaterialTheme.typography.bodyMedium)
                             }
-                            Text(
-                                text = "60%",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryAccent
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        LinearProgressIndicator(
-                            progress = { 0.60f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = PrimaryAccent,
-                            trackColor = CardSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Continue checkup",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryAccent
-                            )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = ContentIconColor,
-                                modifier = Modifier.size(20.dp)
+                                contentDescription = null
                             )
                         }
                     }
@@ -474,20 +394,17 @@ fun HomeScreen(
 
 @Composable
 fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(84.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, OutlineColor, RoundedCornerShape(16.dp))
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = CardSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppBackground
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -498,8 +415,7 @@ fun ShortcutCard(title: String, icon: ImageVector, onClick: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = TextPrimary,
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                maxLines = 1
+                textAlign = TextAlign.Center
             )
         }
     }

@@ -45,18 +45,18 @@ fun PasswordCheckerComponent(
         PasswordStrength.VERY_STRONG -> SuccessGreen to CyberStatus.SAFE
     }
 
-    CyberCard(modifier = modifier, borderColor = statusColor) {
+    ToolCard(modifier = modifier) {
         Text(
-            text = "Local Password Security Engine",
+            text = "Check password strength",
             style = MaterialTheme.typography.titleLarge,
             color = TextPrimary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Analysis is performed 100% locally. Passwords are never logged, stored, or sent to any server.",
+            text = "Strength is checked on this device. Saving adds the rating to your history.",
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary,
-            fontSize = 12.sp
+            fontSize = 14.sp
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -64,7 +64,7 @@ fun PasswordCheckerComponent(
         CyberTextField(
             value = passwordInput,
             onValueChange = onPasswordChange,
-            label = "Enter password to test",
+            label = "Password to check",
             leadingIcon = Icons.Default.Lock,
             visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions.Default,
@@ -72,7 +72,7 @@ fun PasswordCheckerComponent(
                 IconButton(onClick = onToggleVisibility) {
                     Icon(
                         imageVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = "Toggle Visibility",
+                        contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
                         tint = TextSecondary
                     )
                 }
@@ -87,10 +87,9 @@ fun PasswordCheckerComponent(
                 CircularProgressIndicator(color = PrimaryBlue, modifier = Modifier.size(24.dp))
             }
         } else {
-            CyberButton(
-                text = "Check if this password has been leaked",
+            CyberOutlinedButton(
+                text = "Check known leaks",
                 icon = Icons.Default.Shield,
-                containerColor = PrimaryBlue,
                 onClick = onCheckLeak
             )
         }
@@ -121,10 +120,10 @@ fun PasswordCheckerComponent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "STRENGTH RATING",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = TextSecondary
+                text = "Strength rating",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary
             )
             CyberBadge(
                 status = cyberStatus,
@@ -147,7 +146,7 @@ fun PasswordCheckerComponent(
 
         // Requirements Checklist
         Text(
-            text = "Complexity Checklist:",
+            text = "What this password includes",
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
@@ -165,7 +164,7 @@ fun PasswordCheckerComponent(
 
         // Suggestions / Improvement Tips
         Text(
-            text = "Security Advice & Suggestions:",
+            text = "How to improve it",
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
@@ -188,7 +187,7 @@ fun PasswordCheckerComponent(
         Spacer(modifier = Modifier.height(20.dp))
 
         CyberOutlinedButton(
-            text = "CLEAR PASSWORD",
+            text = "Clear password",
             onClick = onClear
         )
     }

@@ -9,6 +9,7 @@ import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,12 +25,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.cybershield.core.components.CyberCard
-import com.example.cybershield.core.components.PrimaryButton
-import com.example.cybershield.core.theme.AccentCyan
-import com.example.cybershield.core.util.PasswordAnalyzer
-import com.example.cybershield.core.theme.OnAccent
+import com.example.cybershield.core.components.ToolCard
 import com.example.cybershield.core.theme.PrimaryBlue
+import com.example.cybershield.core.theme.OnAccent
+import com.example.cybershield.core.components.PrimaryButton
+import com.example.cybershield.core.util.PasswordAnalyzer
 
 @Composable
 internal fun PasswordGeneratorContent() {
@@ -61,7 +61,9 @@ internal fun PasswordGeneratorContent() {
             .verticalScroll(scroll),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        CyberCard(borderColor = PrimaryBlue) {
+        ToolCard {
+            Text("Create a password or passphrase", style = MaterialTheme.typography.titleLarge)
+            Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = wordsInput,
                 onValueChange = {
@@ -148,24 +150,33 @@ internal fun PasswordGeneratorContent() {
 
         result?.let { value ->
             val strength = remember(value) { PasswordAnalyzer.evaluate(value).strength.label }
-            CyberCard(borderColor = PrimaryBlue) {
+            ToolCard {
                 Text(
                     text = if (passphraseMode) "Generated passphrase" else "Generated password",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = AccentCyan
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = value,
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium
+                        )
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Strength estimate: $strength", style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(onClick = { copyPassword(context, value) }) {
+                OutlinedButton(
+                    onClick = { copyPassword(context, value) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Copy")

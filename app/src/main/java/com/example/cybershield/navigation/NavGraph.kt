@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,13 +36,26 @@ fun CyberShieldNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
     val authViewModel: AuthViewModel = viewModel()
+    val authState by authViewModel.uiState.collectAsState()
     val onboardingCompleted by themeViewModel.onboardingCompleted.collectAsState()
     val lastOpenedLessonId by themeViewModel.lastOpenedLessonId.collectAsState()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val isBottomBarVisible = Screen.bottomBarScreens.any { currentRoute?.startsWith(it.route.substringBefore("?")) == true }
+    val isPublicRoute = currentRoute == Screen.Onboarding.route || currentRoute == Screen.Splash.route ||
+        currentRoute == Screen.Login.route || currentRoute == Screen.Register.route
+    LaunchedEffect(currentRoute, authState.isAuthenticated) {
+        if (currentRoute != null && !isPublicRoute && !authState.isAuthenticated) {
+            navController.navigate(Screen.Login.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val isBottomBarVisible = authState.isAuthenticated &&
+        Screen.bottomBarScreens.any { currentRoute?.startsWith(it.route.substringBefore("?")) == true }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -140,6 +154,7 @@ fun CyberShieldNavGraph(
                     },
                     onNavigateToRegister = {
                         authViewModel.clearError()
+                        authViewModel.clearVerification()
                         navController.navigate(Screen.Register.route)
                     }
                 )
@@ -149,9 +164,7 @@ fun CyberShieldNavGraph(
                 RegisterScreen(
                     authViewModel = authViewModel,
                     onRegisterSuccess = {
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Login.route) { inclusive = true }
-                        }
+                        navController.popBackStack(Screen.Login.route, inclusive = false)
                     },
                     onNavigateToLogin = {
                         authViewModel.clearError()

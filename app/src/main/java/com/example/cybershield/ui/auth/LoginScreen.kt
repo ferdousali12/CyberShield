@@ -21,6 +21,7 @@ import com.example.cybershield.core.components.CyberButton
 import com.example.cybershield.core.components.CyberCard
 import com.example.cybershield.core.components.CyberTextField
 import com.example.cybershield.core.components.CyberShieldLogo
+import com.example.cybershield.core.components.ToolResultNote
 import com.example.cybershield.core.theme.*
 
 @Composable
@@ -75,6 +76,11 @@ fun LoginScreen(
                     color = TextPrimary
                 )
 
+                uiState.verificationMessage?.let { message ->
+                    Spacer(modifier = Modifier.height(12.dp))
+                    ToolResultNote(message)
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 CyberTextField(
@@ -127,6 +133,11 @@ fun LoginScreen(
                             authViewModel.login(email, password, onLoginSuccess)
                         }
                     )
+                    if (uiState.offerResend) {
+                        TextButton(onClick = { authViewModel.resendVerification(email, password) }) {
+                            Text("Resend verification email")
+                        }
+                    }
                 }
             }
 

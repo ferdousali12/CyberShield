@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,7 +26,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -92,94 +90,52 @@ fun ProfileScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(CardSurface),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            tint = ContentIconColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "My profile",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = TextPrimary,
-                        fontSize = 22.sp
-                    )
-                }
-            }
+            Text("Profile", style = MaterialTheme.typography.headlineLarge, color = TextPrimary)
 
-            // User Info Card
-            CyberCard {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(PrimaryAccent),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
-                        Text(
-                            text = uiState.displayName.take(1).uppercase(),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = OnAccent,
-                            fontSize = 28.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = uiState.displayName,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                        if (uiState.email.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(4.dp))
+                        Box(modifier = Modifier.size(52.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                text = uiState.email,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary,
-                                fontSize = 12.sp
+                                text = uiState.displayName.trim().split(Regex("\\s+"))
+                                    .take(2).joinToString("") { it.take(1).uppercase() },
+                                style = MaterialTheme.typography.titleLarge
                             )
                         }
                     }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Account", style = MaterialTheme.typography.labelLarge)
+                        Text(uiState.displayName, style = MaterialTheme.typography.titleLarge)
+                        if (uiState.email.isNotBlank()) {
+                            Text(uiState.email, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = BorderColor)
-                Spacer(modifier = Modifier.height(16.dp))
-
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Activity", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    StatItem(value = uiState.totalScans.toString(), label = "Checks", modifier = Modifier.weight(1f))
-                    VerticalDivider(modifier = Modifier.height(30.dp), color = BorderColor)
-                    StatItem(value = uiState.threatsDetected.toString(), label = "Flagged threats", modifier = Modifier.weight(1f))
-                    VerticalDivider(modifier = Modifier.height(30.dp), color = BorderColor)
-                    StatItem(
-                        value = uiState.quizAverageScore?.let { "$it%" } ?: "—",
-                        label = "Quiz average",
-                        modifier = Modifier.weight(1f)
-                    )
+                    ProfileMetric("Checks", uiState.totalScans.toString(), Modifier.weight(1f))
+                    ProfileMetric("Flagged threats", uiState.threatsDetected.toString(), Modifier.weight(1f))
+                    ProfileMetric("Quiz average", uiState.quizAverageScore?.let { "$it%" } ?: "—", Modifier.weight(1f))
                 }
+                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = onOpenHistory)
             }
 
             // Section: Preferences
@@ -211,7 +167,16 @@ fun ProfileScreen(
                         themeViewModel.setDailyTipsEnabled(false, context)
                     }
                 }
-                ProfileRowItem(title = "Scan history", trailingText = null, icon = Icons.Default.History, onClick = onOpenHistory)
+            }
+
+            ToolCard {
+                Text("About CyberShield", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Version ${BuildConfig.VERSION_NAME}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
             }
 
             // Sign out button
@@ -232,19 +197,6 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "Sign out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
-            }
-
-            // Footer version
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "CyberShield ${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextMuted,
-                    fontSize = 12.sp
-                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -314,28 +266,30 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun StatItem(value: String, label: String, modifier: Modifier) {
-    Column(modifier = modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-            fontSize = 12.sp
-        )
+private fun ProfileMetric(label: String, value: String, modifier: Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(value, style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }
 
 @Composable
 private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVector, onClick: (() -> Unit)? = null) {
-    CyberCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
+    ToolCard(modifier = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -364,7 +318,7 @@ private fun ProfileRowItem(title: String, trailingText: String?, icon: ImageVect
 
 @Composable
 fun ProfileSwitchRow(title: String, checked: Boolean, icon: ImageVector, onCheckedChange: (Boolean) -> Unit) {
-    CyberCard {
+    ToolCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

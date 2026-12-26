@@ -68,6 +68,12 @@ fun RegisterScreen(
                     color = TextPrimary
                 )
 
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Use an email you can access. We’ll send you a verification link.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 CyberTextField(

@@ -279,32 +279,17 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                 val isWebLink = payload.startsWith("http://", ignoreCase = true) ||
                     payload.startsWith("https://", ignoreCase = true)
 
-                CyberCard(borderColor = statusColor) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (threatLevel == ThreatLevel.SUSPICIOUS || threatLevel == ThreatLevel.DANGEROUS) {
-                                Icons.Default.Warning
-                            } else {
-                                Icons.Default.Security
-                            },
-                            contentDescription = null,
-                            tint = statusColor,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(statusTitle, style = MaterialTheme.typography.titleLarge, color = statusColor)
-                            if (result != null) {
-                                Text(
-                                    text = "Risk score ${result.riskScore}/100",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
-                                )
-                            }
-                        }
-                    }
+                ToolCard {
+                    ToolResultHeader(
+                        title = statusTitle,
+                        riskScore = result?.riskScore,
+                        icon = if (threatLevel == ThreatLevel.SUSPICIOUS || threatLevel == ThreatLevel.DANGEROUS) {
+                            Icons.Default.Warning
+                        } else {
+                            Icons.Default.Security
+                        },
+                        accent = statusColor
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -314,9 +299,14 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                     )
                     Text(payload, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
 
+                    if (isWebLink) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        ToolResultNote("Check the address before opening the link.")
+                    }
+
                     if (result != null && result.reasons.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("Findings", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Why this result", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                         result.reasons.forEach { reason ->
                             Text(
                                 text = reason,
@@ -325,15 +315,6 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                                 color = TextSecondary
                             )
                         }
-                    }
-
-                    if (isWebLink) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Check the address before opening the link.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
