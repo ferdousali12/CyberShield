@@ -89,7 +89,7 @@ fun OnboardingScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(120.dp)
+                            .size(84.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
@@ -98,11 +98,11 @@ fun OnboardingScreen(
                             imageVector = icon,
                             contentDescription = null,
                             tint = PrimaryBlue,
-                            modifier = Modifier.size(64.dp)
+                            modifier = Modifier.size(44.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
                         text = stringResource(titleRes),

@@ -78,64 +78,10 @@ fun ProtectionCenterScreen(
             }
         }
 
-        // Top Hero Card: Scan a QR code
-        CyberCard(modifier = Modifier.clickable { onNavigateToQrScanner() }) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Scan a QR code",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Preview the link before you open it.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        fontSize = 13.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(
-                        onClick = onNavigateToQrScanner,
-                        modifier = Modifier.height(42.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent, contentColor = OnAccent)
-                    ) {
-                        Text(text = "Open camera", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = OnAccent)
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // QR viewfinder graphic box
-                Box(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(CardSurfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.QrCodeScanner,
-                        contentDescription = null,
-                        tint = PrimaryAccent,
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
-            }
-        }
-
         // Section: Check & detect
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Check & detect",
+                text = "Check what you received",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
@@ -155,17 +101,17 @@ fun ProtectionCenterScreen(
             )
 
             ProtectToolCard(
-                title = "Email breach demo",
-                subtitle = "Try a fictional address and see a sample report",
-                icon = Icons.Default.MarkEmailRead,
-                onClick = onNavigateToEmailBreach
+                title = "Scan a QR code",
+                subtitle = "Preview the link before you open it",
+                icon = Icons.Default.QrCodeScanner,
+                onClick = onNavigateToQrScanner
             )
         }
 
         // Section: Passwords
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Passwords",
+                text = "Protect your accounts",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
@@ -182,6 +128,13 @@ fun ProtectionCenterScreen(
                 subtitle = "Create a stronger cryptographic password",
                 icon = Icons.Default.VpnKey,
                 onClick = onNavigateToPasswordGenerator
+            )
+
+            ProtectToolCard(
+                title = "Email breach demo",
+                subtitle = "Try a fictional address and see a sample report",
+                icon = Icons.Default.MarkEmailRead,
+                onClick = onNavigateToEmailBreach
             )
         }
 

@@ -49,7 +49,10 @@ fun MessageScamScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        CyberTopBar(title = "Message Scam Detector", onBackClick = onBackClick)
+        CyberTopBar(
+            title = if (scanResult == null) "Message scam detector" else "Message result",
+            onBackClick = onBackClick
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -227,7 +230,7 @@ fun MessageScamScreen(
                     accent = color
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                ToolResultNote("Never send money, passwords, or verification codes in response to an unsolicited message.")
+                ToolNextStep("Open the official app to check the claim. Keep passwords and verification codes private.")
                 Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(12.dp))

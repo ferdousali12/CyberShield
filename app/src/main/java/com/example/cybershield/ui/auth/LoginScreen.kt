@@ -18,9 +18,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.components.CyberButton
-import com.example.cybershield.core.components.CyberCard
+import com.example.cybershield.core.components.ToolCard
 import com.example.cybershield.core.components.CyberTextField
-import com.example.cybershield.core.components.CyberShieldLogo
+import com.example.cybershield.core.components.CyberShieldBrandMark
 import com.example.cybershield.core.components.ToolResultNote
 import com.example.cybershield.core.theme.*
 
@@ -51,7 +51,7 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            CyberShieldLogo(modifier = Modifier.size(72.dp))
+            CyberShieldBrandMark(modifier = Modifier.size(56.dp))
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -62,14 +62,14 @@ fun LoginScreen(
             )
 
             Text(
-                text = "Mobile Cybersecurity Suite",
+                text = "Check links and protect your accounts",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            CyberCard {
+            ToolCard {
                 Text(
                     text = "Sign in",
                     style = MaterialTheme.typography.titleLarge,
@@ -145,7 +145,7 @@ fun LoginScreen(
 
             TextButton(onClick = onNavigateToRegister, enabled = !uiState.isLoading) {
                 Text(
-                    text = "Don't have an account? Register here",
+                    text = "Create an account",
                     color = PrimaryAccent,
                     style = MaterialTheme.typography.bodyMedium
                 )

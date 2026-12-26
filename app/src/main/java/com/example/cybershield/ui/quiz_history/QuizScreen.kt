@@ -190,13 +190,13 @@ fun QuizScreen(
 
                 if (!uiState.isAnswerSubmitted) {
                     CyberButton(
-                        text = "SUBMIT ANSWER",
+                        text = "Submit answer",
                         onClick = { viewModel.submitAnswer() },
                         enabled = selectedOptionIndex != null
                     )
                 } else {
                     CyberButton(
-                        text = if (uiState.currentIndex < uiState.questions.size - 1) "NEXT QUESTION" else "VIEW FINAL RESULTS",
+                        text = if (uiState.currentIndex < uiState.questions.size - 1) "Next question" else "View final results",
                         onClick = { viewModel.nextQuestion() },
                         containerColor = SuccessGreen
                     )
@@ -238,7 +238,7 @@ fun QuizResultScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "CHALLENGE COMPLETED",
+                    text = "Quiz complete",
                     fontSize = 12.sp,
                     color = AccentCyan,
                     fontWeight = FontWeight.Bold,
@@ -255,7 +255,7 @@ fun QuizResultScreen(
                 )
 
                 Text(
-                    text = if (percentageScore >= 70) "Outstanding Security Awareness!" else "Keep Learning & Try Again!",
+                    text = if (percentageScore >= 70) "Review your results below." else "Review the lessons and try again.",
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary
                 )
@@ -285,7 +285,7 @@ fun QuizResultScreen(
             TextButton(onClick = onRetrySave) { Text("Retry saving score") }
         }
         CyberButton(
-            text = "RESTART QUIZ",
+            text = "Retake quiz",
             enabled = !isSavingResult,
             icon = Icons.Default.Refresh,
             onClick = onRestart,

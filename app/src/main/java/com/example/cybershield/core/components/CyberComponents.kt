@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -34,20 +33,16 @@ fun CyberCard(
     borderColor: Color = BorderColor,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val light = IsCyberLightTheme
-    val shape = RoundedCornerShape(if (light) 24.dp else 20.dp)
-    val cardModifier = modifier.fillMaxWidth()
-    Card(
-        modifier = (if (light) cardModifier.shadow(3.dp, shape, clip = false) else cardModifier)
-            .clip(shape)
-            .border(BorderStroke(1.dp, borderColor), shape),
-        colors = CardDefaults.cardColors(containerColor = CardSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (light) 0.dp else 2.dp)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, borderColor),
+        color = CardSurface
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(16.dp),
             content = content
         )
     }
@@ -68,7 +63,7 @@ fun CyberButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = OnAccent,
@@ -109,7 +104,7 @@ fun CyberOutlinedButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
+        shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, PrimaryAccent),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryAccent)
     ) {
@@ -154,7 +149,7 @@ fun CyberTextField(
         isError = errorText != null,
         supportingText = errorText?.let { message -> { Text(message) } },
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
+        shape = RoundedCornerShape(12.dp),
         singleLine = singleLine,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,

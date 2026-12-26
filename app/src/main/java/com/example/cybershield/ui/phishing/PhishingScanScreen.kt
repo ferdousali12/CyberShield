@@ -27,7 +27,8 @@ import com.example.cybershield.data.model.ThreatLevel
 @Composable
 fun PhishingScanScreen(
     prefilledUrl: String = "",
-    viewModel: PhishingViewModel = viewModel()
+    viewModel: PhishingViewModel = viewModel(),
+    onBackClick: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -45,7 +46,10 @@ fun PhishingScanScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        CyberTopBar(title = if (uiState.scanResult == null) "Phishing & URL Scanner" else "Scan result")
+        CyberTopBar(
+            title = if (uiState.scanResult == null) "Phishing & URL Scanner" else "Scan result",
+            onBackClick = onBackClick
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 

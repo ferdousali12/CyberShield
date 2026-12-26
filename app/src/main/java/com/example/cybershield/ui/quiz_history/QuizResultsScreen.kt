@@ -57,7 +57,7 @@ fun QuizResultsScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "$score / $total Correct",
+            text = "$score of $total correct",
             style = MaterialTheme.typography.headlineLarge,
             color = TextPrimary,
             fontWeight = FontWeight.Bold
@@ -71,7 +71,7 @@ fun QuizResultsScreen(
 
         CyberCard(borderColor = PrimaryBlue) {
             Text(
-                text = "Performance Summary",
+                text = "Quiz summary",
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold
@@ -79,7 +79,7 @@ fun QuizResultsScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = when {
-                    percentage >= 80 -> "Outstanding performance! You possess elite threat awareness and security hygiene."
+                    percentage >= 80 -> "You answered most questions correctly."
                     percentage >= 50 -> "Good understanding of core concepts, with room to sharpen phishing detection skills."
                     else -> "Review the Awareness Hub articles to reinforce your cybersecurity fundamentals."
                 },
@@ -91,7 +91,7 @@ fun QuizResultsScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         CyberButton(
-            text = "RETAKE QUIZ",
+            text = "Retake quiz",
             icon = Icons.Default.Refresh,
             onClick = onRetakeQuiz
         )
@@ -99,7 +99,7 @@ fun QuizResultsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         CyberOutlinedButton(
-            text = "RETURN TO HOME",
+            text = "Return to Home",
             icon = Icons.Default.Home,
             onClick = onNavigateHome
         )

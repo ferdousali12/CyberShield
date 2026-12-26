@@ -184,7 +184,7 @@ fun ProfileScreen(
                 onClick = { viewModel.setLogoutDialogVisible(true) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .heightIn(min = 52.dp),
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, OutlineColor),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary)

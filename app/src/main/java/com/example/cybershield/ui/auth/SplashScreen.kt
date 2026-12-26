@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.cybershield.core.components.CyberShieldLogo
+import com.example.cybershield.core.components.CyberShieldBrandMark
 import com.example.cybershield.core.theme.*
 
 @Composable
@@ -42,7 +42,7 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            CyberShieldLogo(modifier = Modifier.size(96.dp))
+            CyberShieldBrandMark(modifier = Modifier.size(72.dp))
 
             Spacer(modifier = Modifier.height(16.dp))
 

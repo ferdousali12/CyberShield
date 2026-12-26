@@ -62,7 +62,7 @@ internal fun PasswordGeneratorContent() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         ToolCard {
-            Text("Create a password or passphrase", style = MaterialTheme.typography.titleLarge)
+            Text("Create a password or passphrase", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = wordsInput,

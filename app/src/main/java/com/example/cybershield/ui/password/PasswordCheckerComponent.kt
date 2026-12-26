@@ -81,6 +81,37 @@ fun PasswordCheckerComponent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Strength Header & Badge
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Strength rating",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary
+            )
+            CyberBadge(
+                status = cyberStatus,
+                label = analysisResult.strength.label
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LinearProgressIndicator(
+            progress = { analysisResult.score / 5f },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp),
+            color = statusColor,
+            trackColor = CardSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
         // Check if this password has been leaked button (k-anonymity HIBP)
         if (isCheckingLeak) {
             Box(modifier = Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
@@ -110,37 +141,6 @@ fun PasswordCheckerComponent(
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Strength Header & Badge
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Strength rating",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimary
-            )
-            CyberBadge(
-                status = cyberStatus,
-                label = analysisResult.strength.label
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LinearProgressIndicator(
-            progress = { analysisResult.score / 5f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp),
-            color = statusColor,
-            trackColor = CardSurfaceVariant
-        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

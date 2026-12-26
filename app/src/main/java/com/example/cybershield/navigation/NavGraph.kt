@@ -246,7 +246,10 @@ fun CyberShieldNavGraph(
                 arguments = listOf(navArgument("url") { defaultValue = "" })
             ) { entry ->
                 val prefilledUrl = entry.arguments?.getString("url") ?: ""
-                PhishingScanScreen(prefilledUrl = prefilledUrl)
+                PhishingScanScreen(
+                    prefilledUrl = prefilledUrl,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
 
             composable(

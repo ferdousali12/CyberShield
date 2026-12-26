@@ -49,10 +49,10 @@ fun EmailBreachScreen(onBackClick: () -> Unit) {
     ) {
         CyberTopBar(title = "Email breach demo", onBackClick = onBackClick)
         ToolCard {
-            Text("Practice with fictional records", style = MaterialTheme.typography.titleLarge)
+            Text("Fictional sample data", style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "Both examples run on your device. They show what a breach report can look like.",
+                "This demo uses fictional records stored on your device.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

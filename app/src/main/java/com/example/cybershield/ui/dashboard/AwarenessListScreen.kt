@@ -76,9 +76,6 @@ fun AwarenessListScreen(
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
-                OutlinedButton(onClick = onQuizClick) {
-                    Text("Take the quiz")
-                }
             }
         }
 
@@ -121,6 +118,18 @@ fun AwarenessListScreen(
             }
         }
 
+        item(key = "practice") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Practice what you learned", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                OutlinedButton(
+                    onClick = onQuizClick,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Text("Take the quiz")
+                }
+            }
+        }
+
         item(key = "filters") {
             Row(
                 modifier = Modifier
@@ -140,7 +149,7 @@ fun AwarenessListScreen(
 
         item(key = "lesson-list-heading") {
             Text(
-                text = "Quick lessons",
+                text = "Browse lessons",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary

@@ -171,7 +171,7 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
                                 )
                             }
                             IconButton(onClick = { manualInputMode = true }) {
-                                Icon(imageVector = Icons.Default.Keyboard, contentDescription = "Manual Input", tint = PrimaryBlue)
+                                Icon(imageVector = Icons.Default.Keyboard, contentDescription = "Enter QR content manually", tint = PrimaryBlue)
                             }
                         }
                     }
@@ -301,7 +301,7 @@ fun QrScannerScreen(onBackClick: () -> Unit) {
 
                     if (isWebLink) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        ToolResultNote("Check the address before opening the link.")
+                        ToolNextStep("Check the address before opening the link.")
                     }
 
                     if (result != null && result.reasons.isNotEmpty()) {

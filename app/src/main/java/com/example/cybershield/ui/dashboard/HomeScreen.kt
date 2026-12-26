@@ -145,7 +145,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Paste what you received to review it before opening.",
+                            text = "Review what you received before opening it.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -153,6 +153,7 @@ fun HomeScreen(
                         OutlinedTextField(
                             value = uiState.smartPasteText,
                             onValueChange = { viewModel.updateSmartPaste(it) },
+                            label = { Text("Link or message") },
                             placeholder = { Text("Paste a link or message", color = TextMuted) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(if (IsCyberLightTheme) 18.dp else 14.dp),
