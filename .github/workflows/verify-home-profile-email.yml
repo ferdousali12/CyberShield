@@ -1,0 +1,49 @@
+name: Verify CyberShield 1.0.6
+on:
+  push:
+    branches: [verify-home-profile-email]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Prepare build tools
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' settings.gradle.kts
+      - name: Build APK and run unit tests
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CyberShield-1.0.6
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Prepare Android and Firebase emulators
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir -p app/src/debug
+          printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:usesCleartextTraffic="true" /></manifest>' > app/src/debug/AndroidManifest.xml
+      - name: Verify account creation, email link, resend, and sign-in gate
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: |
+            npx --yes firebase-tools@15 emulators:exec --config .github/verification/firebase.json --project demo-cybershield --only auth 'bash ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.cybershield.EmailVerificationEmulatorTest -Pandroid.testInstrumentationRunnerArguments.emailVerification=true'

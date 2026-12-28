@@ -90,7 +90,7 @@ fun ScanHistoryScreen(
             Tab(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
-                text = { Text("Quiz Results (${uiState.quizResults.size})", color = if (selectedTab == 1) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
+                text = { Text("Quiz results (${uiState.quizResults.size})", color = if (selectedTab == 1) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) },
                 icon = { Icon(imageVector = Icons.Default.Quiz, contentDescription = null, tint = if (selectedTab == 1) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant) }
             )
         }
@@ -119,7 +119,7 @@ fun ScanHistoryScreen(
             if (selectedTab == 0) {
                 // Scan and password rating history
                 if (uiState.scans.isEmpty()) {
-                    EmptyHistoryState("No scans or password ratings recorded yet.")
+                    EmptyHistoryState("Link scans and saved password ratings will appear here.")
                 } else {
                     LazyColumn(
                         modifier = Modifier
@@ -180,7 +180,7 @@ fun ScanHistoryScreen(
             } else {
                 // Quiz Results List
                 if (uiState.quizResults.isEmpty()) {
-                    EmptyHistoryState("No quiz attempts recorded yet.")
+                    EmptyHistoryState("Complete a quiz to see your result here.")
                 } else {
                     LazyColumn(
                         modifier = Modifier

@@ -36,7 +36,7 @@ fun DailyChallengeScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        CyberTopBar(title = "Daily Cyber Challenge", onBackClick = onBackClick)
+        CyberTopBar(title = "Daily cyber challenge", onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -46,9 +46,10 @@ fun DailyChallengeScreen(
             }
         } else if (uiState.errorMessage != null) {
             CyberCard(borderColor = DangerRed) {
-                Text(text = "Error: ${uiState.errorMessage}", color = DangerRed)
+                Text("Couldn’t load today’s challenge.", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                Text(uiState.errorMessage.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(8.dp))
-                CyberButton(text = "RETRY", onClick = { viewModel.loadTodayChallenge() })
+                CyberButton(text = "Retry", onClick = { viewModel.loadTodayChallenge() })
             }
         } else {
             // Streak Header Card

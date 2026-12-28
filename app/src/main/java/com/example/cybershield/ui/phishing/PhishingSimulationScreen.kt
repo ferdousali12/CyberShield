@@ -35,7 +35,7 @@ fun PhishingSimulationScreen(
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        CyberTopBar(title = "Phishing Simulation", onBackClick = onBackClick)
+        CyberTopBar(title = "Phishing simulation", onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -48,17 +48,17 @@ fun PhishingSimulationScreen(
                 ) {
                     Icon(imageVector = Icons.Default.EmojiEvents, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(64.dp))
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = "SIMULATION COMPLETED!", style = MaterialTheme.typography.headlineMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = "Simulation complete", style = MaterialTheme.typography.headlineMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(text = "Score: ${uiState.correctCount} / ${uiState.scenarios.size} Correct (+120 XP)", style = MaterialTheme.typography.titleMedium, color = SuccessGreen)
                     Spacer(modifier = Modifier.height(24.dp))
                     CyberButton(
-                        text = "RESTART SIMULATION",
+                        text = "Restart simulation",
                         icon = Icons.Default.Refresh,
                         onClick = { viewModel.restartSimulation() }
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    CyberOutlinedButton(text = "BACK TO HOME", onClick = onBackClick)
+                    CyberOutlinedButton(text = "Back", onClick = onBackClick)
                 }
             }
         } else {
@@ -173,7 +173,7 @@ fun PhishingSimulationScreen(
 
                     Spacer(modifier = Modifier.height(20.dp))
                     CyberButton(
-                        text = if (uiState.currentIndex < uiState.scenarios.size - 1) "NEXT SCENARIO" else "FINISH SIMULATION",
+                        text = if (uiState.currentIndex < uiState.scenarios.size - 1) "Next scenario" else "FINISH SIMULATION",
                         onClick = { viewModel.nextScenario() },
                         containerColor = PrimaryBlue
                     )

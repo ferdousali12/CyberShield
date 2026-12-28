@@ -19,7 +19,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cybershield.core.components.CyberButton
-import com.example.cybershield.core.components.CyberCard
+import com.example.cybershield.core.components.ToolCard
 import com.example.cybershield.core.components.CyberTextField
 import com.example.cybershield.core.theme.*
 
@@ -54,20 +54,26 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Create Account",
+                text = "Create an account",
                 style = MaterialTheme.typography.headlineMedium,
                 color = TextPrimary
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            CyberCard {
+            ToolCard {
                 Text(
-                    text = "Join CyberShield",
+                    text = "Register for CyberShield",
                     style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary
                 )
 
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Use an email you can access. We’ll send you a verification link.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 CyberTextField(
@@ -151,7 +157,7 @@ fun RegisterScreen(
 
             TextButton(onClick = onNavigateToLogin, enabled = !uiState.isLoading) {
                 Text(
-                    text = "Already have an account? Login",
+                    text = "Back to Login",
                     color = PrimaryAccent,
                     style = MaterialTheme.typography.bodyMedium
                 )

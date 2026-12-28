@@ -82,7 +82,7 @@ fun AwarenessDetailScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Detailed Explanation",
+                    text = "What to look for",
                     style = MaterialTheme.typography.titleMedium,
                     color = AccentCyan,
                     fontWeight = FontWeight.Bold
@@ -111,7 +111,7 @@ fun AwarenessDetailScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Practical Example",
+                                text = "Example and next step",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = WarningOrange,
                                 fontWeight = FontWeight.Bold
@@ -130,7 +130,7 @@ fun AwarenessDetailScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             CyberOutlinedButton(
-                text = "BACK TO LEARNING HUB",
+                text = "Back to Learn",
                 onClick = onBackClick
             )
         }

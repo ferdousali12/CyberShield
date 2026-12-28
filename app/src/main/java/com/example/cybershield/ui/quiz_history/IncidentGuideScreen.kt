@@ -46,7 +46,7 @@ fun IncidentGuideScreen(
                 Icon(imageVector = Icons.Default.SupportAgent, contentDescription = null, tint = DangerRed, modifier = Modifier.size(32.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(text = "EMERGENCY RESPONSE PLAYBOOK", fontSize = 11.sp, color = DangerRed, fontWeight = FontWeight.Bold)
+                    Text(text = "Incident response", fontSize = 11.sp, color = DangerRed, fontWeight = FontWeight.Bold)
                     Text(text = "Offline guides for online security incidents", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 }
             }
@@ -85,14 +85,8 @@ fun IncidentGuideScreen(
                         HorizontalDivider(color = BorderColor)
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Potential Risk
-                        Text(text = "Potential Risk:", style = MaterialTheme.typography.titleSmall, color = DangerRed, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(text = guide.potentialRisk, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                        Spacer(modifier = Modifier.height(12.dp))
-
                         // Immediate Steps
-                        Text(text = "Immediate Action Steps:", style = MaterialTheme.typography.titleSmall, color = PrimaryBlue, fontWeight = FontWeight.Bold)
+                        Text(text = "Do this first", style = MaterialTheme.typography.titleSmall, color = PrimaryBlue, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         guide.immediateSteps.forEachIndexed { idx, step ->
                             Row(modifier = Modifier.padding(vertical = 2.dp)) {
@@ -103,8 +97,14 @@ fun IncidentGuideScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        // Potential Risk
+                        Text(text = "Potential risk", style = MaterialTheme.typography.titleSmall, color = DangerRed, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(text = guide.potentialRisk, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(12.dp))
+
                         // What to Avoid
-                        Text(text = "What to Avoid:", style = MaterialTheme.typography.titleSmall, color = WarningOrange, fontWeight = FontWeight.Bold)
+                        Text(text = "What to avoid", style = MaterialTheme.typography.titleSmall, color = WarningOrange, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         guide.whatToAvoid.forEach { avoid ->
                             Row(modifier = Modifier.padding(vertical = 2.dp)) {
